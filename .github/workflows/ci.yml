@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t avsar:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name avsar -p 3000:3000 avsar:ci
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:3000/api/health && break || sleep 2; done
+          curl -sf http://127.0.0.1:3000/api/opportunities | head -c 300
+          docker rm -f avsar
