@@ -2,7 +2,7 @@
 
 > **Avsar** (अवसर, "opportunity" — provisional name) is a curated platform of hackathons, internships, open-source programs, bug-bounty programs and fellowships **filtered for students in Nepal** — with deadlines in Nepal time, eligibility notes that actually apply to you, and payout guidance that reflects how money can (and cannot) reach Nepal.
 
-![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-19%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-23%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## The problem
 
@@ -22,7 +22,7 @@ Avsar's curation layer answers those four questions on every card: **deadline in
 - 🔎 Search + category filters + "open only" toggle; sorted by nearest deadline
 - 🛡️ Nepal notes per listing: eligibility, KYC, payout rail (SWIFT vs PayPal vs crypto), scam warnings
 - 🔐 Admin-token-protected CRUD API for curating listings
-- 🧪 19 automated tests (Jest + Supertest)
+- 🧪 23 automated tests (Jest + Supertest)
 - 🐳 Docker + Docker Compose, GitHub Actions CI (tests + container smoke test)
 
 Seed data (**26 listings**, verified **21 Dec 2026**) includes United Hacks V8, DeveloperWeek 2027, Twilio Voice AI Hackathon, SunnyHacks, HackSaigon, Google Summer of Code 2027, CNCF LFX Mentorship, Season of KDE 2027, Outreachy (watchlist), Nepal internships (Clock B, Trustkie, Vectrah, Himalogic), remote internships (ASLO, B-Empire), scholarships/fellowships (China & Bangladesh government seats via Nepal's Ministry, ICAN-ICAEW bursary, SPAR, UNESCO Chair), HackerOne/Bugcrowd/Intigriti/YesWeHack starter programs with Nepal payout notes, and a beginner-friendly open-source issue.
