@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://avsar-a92g.onrender.com/sitemap.xml
+Sitemap: https://deadlinedai.onrender.com/sitemap.xml

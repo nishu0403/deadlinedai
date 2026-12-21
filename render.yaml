@@ -5,7 +5,7 @@
 # restart, and subscriber emails stored in the DB are NOT durable on free tier.
 services:
   - type: web
-    name: avsar
+    name: deadlinedai
     runtime: docker
     plan: free
     branch: main

@@ -2,7 +2,7 @@
 
 **Deadline Dai le samjhaunchha.**
 
-**Live:** https://avsar-a92g.onrender.com (free tier, so it sleeps. First load after a quiet spell can take about a minute. I know. It's annoying.)
+**Live:** https://deadlinedai.onrender.com (free tier, so it sleeps. First load after a quiet spell can take about a minute. I know. It's annoying.)
 
 I built this because I kept hitting the same wall. A hackathon closes "11:59 PM EST". Fine, but what is that in Kathmandu? An internship looks perfect until the fine print says final-year students only. That happened to me on 21 Dec 2026, twice in one day, with listings I had already marked urgent for myself. A bug bounty pays through PayPal, except PayPal cannot receive money in Nepal. Crypto is banned here too. So the prize was never really reachable, and nobody said that upfront.
 
