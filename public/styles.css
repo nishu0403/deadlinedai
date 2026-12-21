@@ -31,3 +31,10 @@ details p{margin:8px 0}details strong{color:var(--text)}
 .note{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 24px 16px;margin-bottom:34px;line-height:1.6;color:#ccd4f5}
 .note h2{color:var(--text)}.foot{color:var(--muted);font-size:13px;padding-bottom:36px;line-height:1.6}
 @media(max-width:560px){h1{font-size:30px}.grid{grid-template-columns:1fr}}
+
+.clock{color:var(--accent);font-size:13.5px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.closing{color:#ffd9a0;font-size:14px;line-height:1.6;padding:0 0 16px}.closing a{color:#fff;text-decoration-color:var(--accent2);text-underline-offset:3px}.closing span{color:var(--muted)}
+.badge.trap{color:#ffb3ba;border-color:#6e2430;background:#2c1016;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-3deg);border:1.5px solid var(--accent2);color:#ff8b96;border-radius:4px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-left:6px}
+.empty{grid-column:1/-1;border:1.5px dashed #3a4780;border-radius:16px;padding:26px;color:var(--muted);line-height:1.6}.empty strong{color:var(--accent)}
+.card{border-top:3px solid transparent}.card:nth-child(3n+1){border-top-color:var(--accent2)}.card:nth-child(3n+2){border-top-color:var(--accent)}

@@ -1,31 +1,37 @@
-# Avsar अवसर — Opportunities for Nepali Students
+# Avsar अवसर
 
-> **Avsar** (अवसर, "opportunity" — provisional name) is a curated platform of hackathons, internships, open-source programs, bug-bounty programs and fellowships **filtered for students in Nepal** — with deadlines in Nepal time, eligibility notes that actually apply to you, and payout guidance that reflects how money can (and cannot) reach Nepal.
+**Live:** https://avsar-a92g.onrender.com (free tier, so it sleeps. First load after a quiet spell can take about a minute. I know. It's annoying.)
+
+I built this because I kept hitting the same wall. A hackathon closes "11:59 PM EST". Fine, but what is that in Kathmandu? An internship looks perfect until the fine print says final-year students only. That happened to me on 21 Dec 2026, twice in one day, with listings I had already marked urgent for myself. A bug bounty pays through PayPal, except PayPal cannot receive money in Nepal. Crypto is banned here too. So the prize was never really reachable, and nobody said that upfront.
+
+Avsar is my attempt to check those traps before a student spends weeks on an application. Every listing here answers, in plain words: when does it close in Nepal time, can a student like me actually apply, and if there is money, how would it reach Nepal? If I couldn't verify something, the card says ⚠️. I'd rather show doubt than dress a guess up as fact.
+
+Right now it's 26 listings, checked by hand on 21 Dec 2026. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
 ![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-23%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
-## The problem
+## What it does
 
-Generic opportunity sites list everything for everyone. A Nepali student then has to figure out alone:
+Hackathons, internships, open-source programs, bug bounties and fellowships, filtered for Nepal. Deadlines in NPT with a countdown, because UTC+5:45 is easy to get wrong at midnight. Eligibility and payout notes on every card. A source link and the date I last checked it. Search and category filters, nothing fancy.
 
-- **"11:59 PM EST"** — when is that in Nepal? (UTC+5:45, one of the world's only quarter-hour timezones.) Miss the conversion, miss the submission.
-- **Can I even apply?** 18+ rules, student-status rules, full-time terms that clash with classes, country restrictions buried in PDFs.
-- **Can I get paid?** PayPal **cannot receive money in Nepal**. Crypto is banned in Nepal. Many platforms default to rails that simply don't work here — you find out *after* weeks of work.
-- **Is this listing real?** "Remote internship, pay a training fee first" scams target exactly the students least able to lose money.
+Seed data (26 listings) includes United Hacks V8 and DeveloperWeek 2027, which I'm registered for, Google Summer of Code 2027, CNCF LFX, Season of KDE, Nepal internships, and the big bug-bounty platforms with notes on which payout rails actually work from here. Some of these I can't apply to myself yet. They stay in, labelled, because a final-year student reading this is not me.
 
-Avsar's curation layer answers those four questions on every card: **deadline in NPT with a live countdown, eligibility notes, Nepal-specific notes, and payout notes** — plus a source link and a "last verified" date on every listing. Uncertain listings are flagged ⚠️, never presented as verified.
+## Decisions I made, and what they cost
 
-## Features (MVP)
+Plain HTML/CSS/JS, no React yet. I am still learning React properly and I didn't want a framework I half-understand sitting between me and shipping. The trade-off is real: no detail pages, no shareable listing links. That's phase 2, when I can do it without copying patterns blindly.
 
-- 📋 Curated opportunities across 5 categories: `hackathon`, `internship`, `open-source`, `bug-bounty`, `fellowship`
-- 🇳🇵 Deadlines rendered in **Asia/Katmandu (NPT)** with countdowns; urgent deadlines (< 7 days) highlighted
-- 🔎 Search + category filters + "open only" toggle; sorted by nearest deadline
-- 🛡️ Nepal notes per listing: eligibility, KYC, payout rail (SWIFT vs PayPal vs crypto), scam warnings
-- 🔐 Admin-token-protected CRUD API for curating listings
-- 🧪 23 automated tests (Jest + Supertest)
-- 🐳 Docker + Docker Compose, GitHub Actions CI (tests + container smoke test)
+SQLite through Node's built-in `node:sqlite`. One runtime dependency, Express. Installs stay fast, the Docker image stays small, and I can explain every part of it in an interview. The cost: on Render's free tier the database is ephemeral, so it re-seeds on restart and reminder signups don't survive. Fine for now. Not fine forever.
 
-Seed data (**26 listings**, verified **21 Dec 2026**) includes United Hacks V8, DeveloperWeek 2027, Twilio Voice AI Hackathon, SunnyHacks, HackSaigon, Google Summer of Code 2027, CNCF LFX Mentorship, Season of KDE 2027, Outreachy (watchlist), Nepal internships (Clock B, Trustkie, Vectrah, Himalogic), remote internships (ASLO, B-Empire), scholarships/fellowships (China & Bangladesh government seats via Nepal's Ministry, ICAN-ICAEW bursary, SPAR, UNESCO Chair), HackerOne/Bugcrowd/Intigriti/YesWeHack starter programs with Nepal payout notes, and a beginner-friendly open-source issue.
+The name. "Avsar" means opportunity, and it's crowded. There's already an Indian internship platform with a similar name, and Awasar is a Nepali jobs portal. I may rename this before pushing it widely. I haven't decided, and pretending otherwise would be fake confidence.
+
+## What's honestly not done
+
+- Reminder emails. The subscribe endpoint stores addresses, nothing sends yet. A form that collects emails and does nothing is worse than no form, so the UI doesn't push it.
+- Accounts, saved listings, application tracking. Planned, not built.
+- Automatic re-checking. Listings go stale and I re-verify by hand. Dates on every card so you can judge for yourself.
+- A custom domain. Free subdomain until this earns one.
+
+Never pay a fee to apply for an internship or hackathon. If a listing asks, it's a scam, whatever logo it uses.
 
 ## Architecture
 
@@ -93,19 +99,13 @@ curl -X POST http://localhost:3000/api/opportunities \
 
 Deadlines are stored as ISO 8601 UTC and displayed in NPT — `2027-06-01T18:15:00Z` is exactly midnight NPT.
 
-## Roadmap
+## Roadmap, with doubts attached
 
-- [~] **Deadline reminders** — foundation shipped: `/api/opportunities/upcoming` + email subscribe storage; sending (email/Telegram alerts 7 days / 48 hours / 3 hours before close) is next
-- [ ] **User accounts** — save opportunities, track application status (interested → applied → result)
-- [ ] **Community submissions** — submit-a-listing form with moderation queue
-- [ ] **React frontend** — componentised UI, detail pages, shareable links
-- [ ] **Data freshness pipeline** — scheduled re-verification, stale-listing badges, deadline-change alerts
-- [ ] **Deployment** — free-tier hosting + custom domain + HTTPS
-- [ ] **More categories** — scholarships, conferences, design/essay competitions, research internships
+Deadline reminders first, probably Telegram before email because students here actually open Telegram. Then saved listings. React after that, if the plain version starts hurting. Community submissions sound good and scare me a bit. Moderation is a job, and a bad listing with my name on it helps nobody. I'll add it when I can review submissions properly, not before.
 
 ## Honest status
 
-This is an MVP built with AI assistance, curated and dated by hand. Listings were researched and verified on 21 Dec 2026; anything uncertain (unverified company, planning-stage dates, unconfirmed payout route) is flagged ⚠️ in the data itself. Always confirm details on the official listing before applying — and **never pay a fee to apply** for an internship or hackathon.
+Built with AI assistance, and I'm not hiding that. The curation, the Nepal eligibility checks, and the decisions above are mine to answer for. Listings were verified 21 Dec 2026, uncertain ones flagged ⚠️ in the data itself. Always confirm on the official listing before applying.
 
 ## License
 
