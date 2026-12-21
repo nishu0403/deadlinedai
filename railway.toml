@@ -1,0 +1,16 @@
+# Railway — https://docs.railway.com/reference/config-as-code
+# Launch: railway.app → New Project → Deploy from GitHub repo (this file is
+# picked up automatically). Railway injects PORT; the app reads it.
+# Set in Railway → Variables: NODE_ENV=production, ADMIN_TOKEN=<long-random>,
+# DB_PATH=/data/avsar.db and attach a Volume mounted at /data for durability.
+# Note: Railway's free trial is credit-based/time-limited, not a permanent
+# free tier — check current plan terms before relying on it.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

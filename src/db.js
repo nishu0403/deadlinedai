@@ -1,0 +1,55 @@
+'use strict';
+const { DatabaseSync } = require('node:sqlite');
+const fs = require('fs');
+const path = require('path');
+
+const CATEGORIES = ['hackathon', 'internship', 'open-source', 'bug-bounty', 'fellowship'];
+
+function openDb(dbPath) {
+  if (dbPath && dbPath !== ':memory:') {
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  }
+  const db = new DatabaseSync(dbPath || ':memory:');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS opportunities (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      organization TEXT NOT NULL,
+      category TEXT NOT NULL CHECK (category IN ('hackathon','internship','open-source','bug-bounty','fellowship')),
+      description TEXT NOT NULL DEFAULT '',
+      url TEXT NOT NULL,
+      source_url TEXT NOT NULL DEFAULT '',
+      location_type TEXT NOT NULL DEFAULT 'remote' CHECK (location_type IN ('remote','onsite','hybrid')),
+      location TEXT NOT NULL DEFAULT '',
+      cost TEXT NOT NULL DEFAULT 'free' CHECK (cost IN ('free','paid','unknown')),
+      opens_at TEXT,
+      deadline_at TEXT,
+      eligibility_notes TEXT NOT NULL DEFAULT '',
+      nepal_notes TEXT NOT NULL DEFAULT '',
+      payout_notes TEXT NOT NULL DEFAULT '',
+      tags TEXT NOT NULL DEFAULT '[]',
+      verified_at TEXT,
+      uncertain INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_opp_category ON opportunities(category);
+    CREATE INDEX IF NOT EXISTS idx_opp_deadline ON opportunities(deadline_at);
+    CREATE TABLE IF NOT EXISTS subscribers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      categories TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+  return db;
+}
+
+function rowToOpportunity(row) {
+  if (!row) return null;
+  let tags = [];
+  try { tags = JSON.parse(row.tags || '[]'); } catch { tags = []; }
+  return { ...row, tags, uncertain: Boolean(row.uncertain) };
+}
+
+module.exports = { openDb, rowToOpportunity, CATEGORIES };

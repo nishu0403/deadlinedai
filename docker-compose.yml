@@ -1,0 +1,16 @@
+services:
+  avsar:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_PATH: /app/data/avsar.db
+      # Set a real token in a local .env file to enable admin writes.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    volumes:
+      - avsar-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  avsar-data:

@@ -1,0 +1,40 @@
+# Fly.io — https://fly.io/docs/reference/configuration/
+# Launch: fly launch --no-deploy (accept this file), then:
+#   fly volumes create avsar_data --region sin --size 1
+#   fly secrets set ADMIN_TOKEN=<long-random-token>
+#   fly deploy
+# Note: Fly's free allowances have changed over time and a payment method may
+# be required to launch — verify current pricing before deploying. The volume
+# below makes SQLite (listings + subscribers) durable across deploys.
+app = "avsar-nepal" # rename if taken: fly apps list / fly launch will prompt
+primary_region = "sin" # Singapore — closest region to Nepal
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  DB_PATH = "/data/avsar.db"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+[[mounts]]
+  source = "avsar_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

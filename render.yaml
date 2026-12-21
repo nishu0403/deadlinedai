@@ -1,0 +1,24 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Launch: Render Dashboard → New → Blueprint → connect the GitHub repo.
+# Free plan notes: service sleeps after ~15 min idle (cold start on next visit),
+# filesystem is ephemeral — SQLite re-seeds from data/seed.json on every deploy/
+# restart, and subscriber emails stored in the DB are NOT durable on free tier.
+services:
+  - type: web
+    name: avsar
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render injects PORT automatically; the app reads process.env.PORT.
+      - key: DB_PATH
+        value: /app/data/avsar.db
+      # Set this in the dashboard (or let Render generate it) to enable
+      # admin writes. Never commit a real token.
+      - key: ADMIN_TOKEN
+        generateValue: true
