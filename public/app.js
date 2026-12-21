@@ -12,7 +12,7 @@ const grid = document.getElementById('grid');
 const statusEl = document.getElementById('status');
 const filtersEl = document.getElementById('filters');
 const verdictEl = document.getElementById('verdictFilters');
-const CACHE_KEY = 'avsar-listings-v2';
+const CACHE_KEY = 'deadlinedai-listings-v3';
 
 // Wake the free-tier server as early as possible.
 fetch('/api/health').catch(() => {});

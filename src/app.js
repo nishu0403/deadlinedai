@@ -76,7 +76,7 @@ function createApp(db, opts = {}) {
     return opps.map(o => ({ ...o, report_counts: byId.get(o.id) }));
   };
 
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'avsar', timezone: 'Asia/Katmandu' }));
+  app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'deadlinedai', timezone: 'Asia/Katmandu' }));
   app.get('/api/categories', (req, res) => res.json({ categories: CATEGORIES }));
 
   app.get('/api/opportunities', (req, res) => {

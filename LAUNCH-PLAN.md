@@ -1,4 +1,4 @@
-# Avsar launch plan
+# DeadlineDai launch plan
 
 Written 21 Dec 2026, the night my brother reviewed the site and told me the
 truth: the verdict idea is real, the hand-made list is copyable, demand is
@@ -53,7 +53,7 @@ reports yet" is honest on the site. It is a weak launch post.
 > I nearly applied to two internships that were final-year only. The fine
 > print was there, I just read it after getting excited.
 >
-> So I built Avsar. Every hackathon, internship, open-source program and
+> So I built DeadlineDai. Every hackathon, internship, open-source program and
 > bug bounty on it starts with a verdict: you can apply from Nepal, skip
 > this one, or not confirmed yet. Under that, how the money would actually
 > reach Nepal, because PayPal cannot receive here and nobody tells you that
@@ -88,12 +88,12 @@ self-promotion rule first, participate before posting, lead with the problem
 and what I learned, disclose it is mine, no link in the title, answer every
 comment, never ask for upvotes. A post that reads as an ad gets removed and
 the account gets flagged. One honest post after the 30-student test, not
-before. r/developersIndia is mostly Indian students, so Avsar's Nepal
+before. r/developersIndia is mostly Indian students, so DeadlineDai's Nepal
 verdicts do not apply to them. Skip it unless the angle is the build itself.
 
 **Product Hunt readiness, not yet.** PH rewards a polished landing page, a
 maker who replies all day, and an audience arriving in the first hours.
-Avsar has none of those yet, and PH traffic is mostly not Nepali students.
+DeadlineDai has none of those yet, and PH traffic is mostly not Nepali students.
 Checklist for later: custom domain, persistent DB, alerts sending, 10+
 student reports, screenshots of verdict cards, first comment telling the
 final-year story, launch on a weekday with the whole day free to reply.
@@ -111,7 +111,7 @@ guarantees. Meta traffic clicks roughly NPR 5–18, education clicks at the
 higher end, Google Search NPR 15–50. Nepali copy tends to click cheaper
 than English-only. Verify in Ads Manager before trusting any of it.
 
-| Channel | Fit for Avsar | Realistic test | Verdict |
+| Channel | Fit for DeadlineDai | Realistic test | Verdict |
 |---|---|---|---|
 | Meta / Instagram | Students live here. Target Nepal, 18–24, interests like programming, hackathons, specific colleges where available. Reels and stories, evening 7–10 PM | NPR 500/day × 7 days = NPR 3,500. At NPR 10–20 a click, roughly 175–350 visits | First paid test, after the three gates |
 | Google Search | People searching "hackathon Nepal" or "internship Nepal students" have intent. Small volume, higher click cost | NPR 500/day × 7 days, exact-match keywords only | Second test. Intent beats reach for signups |
@@ -140,26 +140,26 @@ before planning a campaign around it. Never pay anyone who offers a
 ### Creative angles
 
 1. **The final-year trap.** "This internship is not for you. It says so in
-   the fine print, after you get excited. Avsar marks it red before you
+   the fine print, after you get excited. DeadlineDai marks it red before you
    waste the evening."
 2. **EST at midnight.** "11:59 PM EST. You did the conversion wrong, didn't
-   you? Every deadline on Avsar is already in Nepal time."
+   you? Every deadline on DeadlineDai is already in Nepal time."
 3. **Get paid in Nepal.** "You won the bounty. Now how does the money reach
-   Nepal? PayPal cannot receive here. Avsar tells you before you start."
+   Nepal? PayPal cannot receive here. DeadlineDai tells you before you start."
 
 ### Three ad copy variants
 
 **A, final-year trap (Meta, image of a red verdict card):**
 Headline: "Final-year only. Marked red."
 Body: "Two internships nearly took my evening before I read the fine print.
-Avsar checks hackathons and internships for Nepali students and marks the
+DeadlineDai checks hackathons and internships for Nepali students and marks the
 ones you cannot apply to. Deadlines in Nepal time. Free, no fee to apply,
 ever."
 
 **B, EST midnight (Meta/Reels, me at a laptop, clock visible):**
 Headline: "11:59 PM EST is 10:44 AM here."
 Body: "I got tired of converting deadlines at midnight, so every card on
-Avsar shows Nepal time and days left. Plus a verdict: can you apply from
+DeadlineDai shows Nepal time and days left. Plus a verdict: can you apply from
 Nepal, and how would the money reach you?"
 
 **C, get paid (Google Search, exact intent):**
@@ -194,7 +194,7 @@ checked Dec 2026:
 
 - **Neon free:** 1 GB Postgres per project, 100 CU-hours compute a month,
   scales to zero after 5 idle minutes and wakes on the next query. No
-  project pause, no card. Avsar's data is kilobytes. This is the pick.
+  project pause, no card. DeadlineDai's data is kilobytes. This is the pick.
 - **Supabase free:** 500 MB, but free projects pause after a week of
   inactivity and need a manual resume. A paused database during a launch
   week is exactly the failure I cannot afford.
@@ -233,11 +233,11 @@ test measures return visits, not stored data. Ads wait.
 
 ## Search visibility: Search Console and Bing (Nishant, 15 minutes)
 
-SEO groundwork is in the site: title and description targeting "Avsar
+SEO groundwork is in the site: title and description targeting "DeadlineDai
 Nepal student opportunities", canonical URL, robots.txt, sitemap.xml,
 Open Graph/Twitter cards with the logo, JSON-LD WebSite/Organization.
-"Avsar" alone is a crowded name (an Indian internship platform uses it),
-so the winnable queries are "Avsar Nepal", "student opportunities Nepal",
+"DeadlineDai" alone is a crowded name (an Indian internship platform uses it),
+so the winnable queries are "DeadlineDai", "student opportunities Nepal",
 "hackathons Nepal students". Indexing takes days to weeks. Nobody can
 promise a ranking or a date.
 

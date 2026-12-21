@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Avsar logo">
-  <title>Avsar</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DeadlineDai logo">
+  <title>DeadlineDai</title>
   <rect width="512" height="512" fill="#faf9f6"/>
-  <path d="M194 152a62 62 0 0 1 124 0z" fill="#a6192e"/>
-  <path d="M82 420V335L256 162l174 173v85H320V300l-64-62-64 62v120z" fill="#1b2a44"/>
+  <g stroke="#a6192e" stroke-width="10" stroke-linecap="round">
+    <path d="M256 34v52M196 48l22 48M316 48l-22 48M146 82l36 38M366 82l-36 38"/>
+  </g>
+  <path d="M118 448V118h92c104 0 178 70 178 165s-74 165-178 165zM196 376h14c58 0 98-38 98-93s-40-93-98-93h-14z" fill="#12294d" fill-rule="evenodd"/>
+  <g stroke="#12294d" stroke-width="10" stroke-linecap="round">
+    <path d="M330 168l-24 14M356 226h-30M356 340h-30M330 398l-24-14"/>
+  </g>
+  <path d="M196 150l62 150 62-150" fill="none" stroke="#a6192e" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M196 376l48-58 38 44 28-34 44 48" fill="none" stroke="#a6192e" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

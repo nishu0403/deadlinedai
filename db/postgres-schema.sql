@@ -1,4 +1,4 @@
--- Avsar on Postgres (Neon free tier is the plan, see LAUNCH-PLAN.md).
+-- DeadlineDai on Postgres (Neon free tier is the plan, see LAUNCH-PLAN.md).
 -- Same tables as src/db.js, translated. Run once in the Neon SQL editor
 -- after creating the project, before pointing DATABASE_URL at it.
 -- The app still runs on SQLite until the async adapter lands; this file

@@ -1,10 +1,12 @@
-# Avsar अवसर
+# DeadlineDai
+
+**Deadline Dai le samjhaunchha.**
 
 **Live:** https://avsar-a92g.onrender.com (free tier, so it sleeps. First load after a quiet spell can take about a minute. I know. It's annoying.)
 
 I built this because I kept hitting the same wall. A hackathon closes "11:59 PM EST". Fine, but what is that in Kathmandu? An internship looks perfect until the fine print says final-year students only. That happened to me on 21 Dec 2026, twice in one day, with listings I had already marked urgent for myself. A bug bounty pays through PayPal, except PayPal cannot receive money in Nepal. Crypto is banned here too. So the prize was never really reachable, and nobody said that upfront.
 
-Avsar is my attempt to check those traps before a student spends weeks on an application. Every listing here answers, in plain words: when does it close in Nepal time, can a student like me actually apply, and if there is money, how would it reach Nepal? If I couldn't verify something, the card says ⚠️. I'd rather show doubt than dress a guess up as fact.
+DeadlineDai is my attempt to check those traps before a student spends weeks on an application. Every listing here answers, in plain words: when does it close in Nepal time, can a student like me actually apply, and if there is money, how would it reach Nepal? If I couldn't verify something, the card says ⚠️. I'd rather show doubt than dress a guess up as fact.
 
 Right now it's 26 listings, checked by hand on 21 Dec 2026. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
@@ -28,7 +30,7 @@ Plain HTML/CSS/JS, no React yet. I am still learning React properly and I didn't
 
 SQLite through Node's built-in `node:sqlite`. One runtime dependency, Express. Installs stay fast, the Docker image stays small, and I can explain every part of it in an interview. The cost: on Render's free tier the database is ephemeral, so it re-seeds on restart and signups and student reports don't survive a restart. That one hurts more now that reports matter. A persistent volume or a hosted Postgres is the fix, and it moves up the list.
 
-The name. "Avsar" means opportunity, and it's crowded. There's already an Indian internship platform with a similar name, and Awasar is a Nepali jobs portal. I may rename this before pushing it widely. I haven't decided, and pretending otherwise would be fake confidence.
+The name. This started as "Avsar" on 21 Dec 2026, a working name I dropped the same day. It means opportunity, and it is crowded: an Indian internship platform uses it, Awasar is a Nepali jobs portal, and searching it would never find me. My brother's critique pushed the same way. A list is copyable, a dai who checks eligibility and reminds you before the deadline is harder to copy. So: DeadlineDai. The repo and URL still say avsar for now, because renaming those breaks links, and I would rather rename them once, properly, with redirects thought through.
 
 ## What's honestly not done
 
@@ -111,7 +113,7 @@ Deadlines are stored as ISO 8601 UTC and displayed in NPT — `2027-06-01T18:15:
 
 ## Not the only ones doing this
 
-Nepvents already covers hackathons and tech events in Nepal. Afterclass launched this year for internships. If all Avsar was is another list, those two would win and should. The difference I am betting on: a verdict per listing with proof behind it, how the money reaches Nepal, and reports from students who actually applied. A list can be copied in a weekend. "Three students applied, one got paid via SWIFT, here is the rule that says you are eligible" cannot.
+Nepvents already covers hackathons and tech events in Nepal. Afterclass launched this year for internships. If all DeadlineDai was is another list, those two would win and should. The difference I am betting on: a verdict per listing with proof behind it, how the money reaches Nepal, and reports from students who actually applied. A list can be copied in a weekend. "Three students applied, one got paid via SWIFT, here is the rule that says you are eligible" cannot.
 
 Whether that bet is right is not a code question. The test is 30 students outside my close friends, watch them use it, count who comes back in week two. If fewer than about 5 return, I change the idea before adding features. No mobile app, no AI matching, no paid plans until then. Those feel like progress while you avoid talking to users.
 

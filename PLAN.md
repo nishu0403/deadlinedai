@@ -1,10 +1,10 @@
-# Avsar — Launch Plan
+# DeadlineDai — Launch Plan
 
-Flagship product for Nishant Pandey (Year 2, BSc (Hons) Computer Systems Engineering, ISMT College / University of Sunderland). Chosen 21 Dec 2026. Working name **Avsar** (अवसर) is provisional.
+Flagship product for Nishant Pandey (Year 2, BSc (Hons) Computer Systems Engineering, ISMT College / University of Sunderland). Chosen 21 Dec 2026. Named **DeadlineDai** on 21 Dec 2026 (started as Avsar, renamed same day because the name is crowded). Tagline: Deadline Dai le samjhaunchha.
 
 **Positioning:** the opportunities platform that answers the questions Nepali students actually have — *When does it close in NPT? Can I apply? How do I get paid in Nepal? Is it legit?* That curation layer is the moat; listings alone are a commodity.
 
-**Competitors (named by Nishant's brother, 21 Dec 2026):** Nepvents covers hackathons/tech events in Nepal; Afterclass launched 2026 for internships. Avsar does not out-list them. The difference: per-listing verdict (can apply / can't / not confirmed) with proof, payout route to Nepal, and student reports (applied/selected/paid-how). Reports are the part a copied list cannot copy, and they need users first.
+**Competitors (named by Nishant's brother, 21 Dec 2026):** Nepvents covers hackathons/tech events in Nepal; Afterclass launched 2026 for internships. DeadlineDai does not out-list them. The difference: per-listing verdict (can apply / can't / not confirmed) with proof, payout route to Nepal, and student reports (applied/selected/paid-how). Reports are the part a copied list cannot copy, and they need users first.
 
 **Brother's 30-day test:** show it to 30 students outside close friends, watch them use it, one alert signup (done, honest copy), find 2 helpers from other colleges to check listings, count week-two returns. Fewer than ~5 of 30 returning means change the idea before adding features. Do not build yet: mobile app, AI matching, paid plans. Money: never charge students early; later, clearly marked featured listings for organisers/colleges only if an audience exists.
 
@@ -48,13 +48,13 @@ Flagship product for Nishant Pandey (Year 2, BSc (Hons) Computer Systems Enginee
 ## Phase 4 — Growth & proof (months 3–6)
 
 - **Content engine:** "This week in opportunities" posts; GSoC/LFX application guides for Nepali students; bug-bounty payout-in-Nepal guide (SWIFT, KYC, W-8BEN) — SEO + trust.
-- **Partnerships:** college clubs, coding bootcamps, student unions listing Avsar as a resource; companies posting Nepal-remote internships directly.
-- **Hackathon entry:** Avsar itself is a strong United Hacks / DeveloperWeek submission story — real users, real problem, shipped product.
+- **Partnerships:** college clubs, coding bootcamps, student unions listing DeadlineDai as a resource; companies posting Nepal-remote internships directly.
+- **Hackathon entry:** DeadlineDai itself is a strong United Hacks / DeveloperWeek submission story — real users, real problem, shipped product.
 - **Career proof:** merged PRs from contributors, user numbers, and a live product become the centrepiece for internship applications (DevOps + full-stack in one artifact: Docker, CI/CD, deployment, monitoring).
 
 ## Decisions Nishant must make
 
-1. **Final name** — keep "Avsar", or alternatives (e.g. "Mouka" मौका, "AvsarNepal", "StudentAvsar")? Check domain + GitHub org/repo availability before printing it anywhere.
+1. **Domain** — check deadlinedai.com availability at a registrar (unverified), buy only with Nishant's explicit yes. Repo/Render rename steps documented, not done yet to avoid breaking URLs.
 2. **Domain & hosting** — free subdomain first (zero cost) vs buying a domain (~$10/yr) once traction is real. No spending until users exist.
 3. **Launch audience** — ISMT-only soft launch vs public launch to all Nepali students from day one.
 4. **Curation time budget** — who re-verifies listings weekly, and how many hours? (AI-assisted research can draft; a human must spot-check before publish.)

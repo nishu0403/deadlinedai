@@ -1,4 +1,4 @@
-# Avsar अवसर — Launch Kit
+# DeadlineDai — Launch Kit
 
 Prepared 21 Dec 2026. Nothing published, deployed, or purchased yet — this file
 makes launch a one-tap decision. Current state: 26 curated listings, 19/19 tests
@@ -58,11 +58,11 @@ Then open the homepage, check a countdown, and confirm deadlines show in NPT.
 - [ ] **Website field:** the deployed URL once live
 - [ ] **Topics:** `nepal` `students` `opportunities` `hackathons` `internships` `open-source` `bug-bounty` `nodejs` `express` `sqlite` `docker` `rest-api`
 - [ ] **Social preview** (Settings → Social preview, 1280×640): dark navy background, crimson/gold accent (match the site), text:
-  > **Avsar अवसर**
+  > **DeadlineDai**
   > Opportunities for Nepali students
   > Deadlines in Nepal time · Eligibility & payout notes · 26 curated listings
 - [ ] Pin the repo on the @nishu0403 profile; add it to the profile README featured builds
-- [ ] Add repo link to LinkedIn Projects (new entry: Avsar) and headline stays as-is
+- [ ] Add repo link to LinkedIn Projects (new entry: DeadlineDai) and headline stays as-is
 - [ ] Enable Issues; add labels `listing-suggestion`, `correction`, `bug`, `enhancement`
 - [ ] Add issue templates later: "Suggest a listing" (title, org, deadline, URL, Nepal eligibility) and "Report a wrong/stale listing"
 - [ ] Confirm `.env`, `data/*.db`, `node_modules/` are gitignored (they are) and no token is in history
@@ -83,7 +83,7 @@ student with AI assistance (disclosed in the README).
 >
 > As a student in Nepal (UTC+5:45), every hackathon, internship and open-source program deadline needed converting. Then came the harder questions — can I even apply from Nepal? And if there's a stipend or bounty, can the money actually reach me? (PayPal can't receive money in Nepal. I learned that the slow way.)
 >
-> So I built **Avsar अवसर** — a curated platform of hackathons, internships, open-source programs, bug-bounty programs and fellowships, filtered for Nepali students:
+> So I built **DeadlineDai** — a curated platform of hackathons, internships, open-source programs, bug-bounty programs and fellowships, filtered for Nepali students:
 >
 > 🇳🇵 Every deadline in Nepal time, with a live countdown
 > ✅ Eligibility notes that apply to us (18+ rules, student status, schedule clashes)
@@ -101,7 +101,7 @@ student with AI assistance (disclosed in the README).
 
 ### ISMT student group message (short, casual)
 
-> Hey everyone 👋 I built something for us — **Avsar अवसर**, a free site listing hackathons, internships, GSoC/open-source programs and bug bounties that Nepali students can actually apply to.
+> Hey everyone 👋 I built something for us — **DeadlineDai**, a free site listing hackathons, internships, GSoC/open-source programs and bug bounties that Nepali students can actually apply to.
 >
 > Every deadline is shown in Nepal time with a countdown (no more EST conversion maths 😅), plus notes on eligibility and whether stipends/bounties can actually be paid to Nepal.
 >
@@ -113,7 +113,7 @@ student with AI assistance (disclosed in the README).
 
 > 1/ "11:59 PM EST" has cost Nepali students real opportunities. I'm one of them.
 >
-> So I built Avsar अवसर — hackathons, internships, open-source programs & bug bounties, curated for students in Nepal. 🇳🇵
+> So I built DeadlineDai — hackathons, internships, open-source programs & bug bounties, curated for students in Nepal. 🇳🇵
 >
 > <URL>
 
@@ -122,7 +122,7 @@ student with AI assistance (disclosed in the README).
 > • Can I apply from Nepal at all?
 > • Can the money reach me? (PayPal cannot receive in Nepal.)
 >
-> Avsar answers all three on every card.
+> DeadlineDai answers all three on every card.
 
 > 3/ Launching with 26 listings verified this week: United Hacks V8, DeveloperWeek 2027, GSoC 2027, Season of KDE, Nepal internships, bug-bounty starters with payout notes.
 >
@@ -149,7 +149,7 @@ student with AI assistance (disclosed in the README).
 | `avsarnepal.com` | ⚠️ No live site found in search | Availability unconfirmed (needs registrar/RDAP check at purchase time). Note confusion risk: **Avasar Nepal** is an existing Kathmandu NGO (avasarnepal.com.np), and **Awasar** is a Nepali jobs portal — three near-identical names in the same space |
 | `getavsar` (other TLDs) | ⚠️ Unchecked | The .com being a live, similar product makes this variant risky regardless |
 
-**Recommendation:** keep "Avsar" as the working title for the GitHub launch if
+**Recommendation:** keep "Avsar" as the working title (superseded: renamed DeadlineDai 21 Dec 2026) for the GitHub launch if
 desired, but seriously consider a more distinctive name before investing in a
 domain/brand — e.g. pairing the concept with Nepal (`AvsarNP`, `MeroAvsar`) or a
 fresh coined name. Decide before the LinkedIn announcement, since renaming

@@ -9,4 +9,4 @@ const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'avsar.
 const db = openDb(dbPath);
 seedDb(db);
 const app = createApp(db);
-app.listen(port, () => console.log(`Avsar running at http://localhost:${port} (deadlines shown in Asia/Katmandu)`));
+app.listen(port, () => console.log(`DeadlineDai running at http://localhost:${port} (deadlines shown in Asia/Katmandu)`));
