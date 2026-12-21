@@ -68,25 +68,23 @@ function reportLine(o) {
 
 function card(o) {
   const dl = o.deadline_at
-    ? (() => { const c = countdown(o.deadline_at); return `<div class="deadline${c.urgent ? ' urgent' : ''}">Closes <strong>${esc(npt(o.deadline_at))}</strong><br><span class="cd">${esc(c.text)}</span>${c.urgent ? ' <span class="stamp">closing soon</span>' : ''}</div>`; })()
-    : '<div class="deadline none">No fixed deadline posted. That usually means it closes quietly when they have enough people. Apply early.</div>';
+    ? (() => { const c = countdown(o.deadline_at); return `<div class="row${c.urgent ? ' urgent' : ''}"><span class="k">Deadline</span><span class="v">${esc(npt(o.deadline_at))} · <span class="cd">${esc(c.text)}</span></span></div>`; })()
+    : '<div class="row"><span class="k">Deadline</span><span class="v">None posted. Those usually close quietly when they have enough people. Apply early.</span></div>';
   const verdict = VERDICT_LABEL[o.verdict] ? o.verdict : 'not_confirmed';
-  const badges = [
-    `<span class="badge cat">${esc(o.category.replace('-', ' '))}</span>`,
-    `<span class="badge ${o.cost === 'free' ? 'free' : ''}">${esc(o.cost)}</span>`,
-    `<span class="badge">${esc(o.location_type)}${o.location ? ' · ' + esc(o.location) : ''}</span>`,
-    o.uncertain ? '<span class="badge warn">⚠️ I could not fully verify this</span>' : '',
-    ...(o.tags || []).slice(0, 3).map(t => `<span class="badge">#${esc(t)}</span>`)
-  ].join('');
+  const meta = [o.organization, o.category.replace('-', ' '), o.cost, o.location_type + (o.location ? ' · ' + o.location : '')]
+    .map(x => esc(x)).join(' &nbsp;·&nbsp; ')
+    + (o.uncertain ? ' &nbsp;·&nbsp; <span class="warn">not fully verified</span>' : '');
   const detail = (label, text) => text ? `<p><strong>${label}:</strong> ${esc(text)}</p>` : '';
   return `<article class="card">
     <div class="verdict ${verdict}">${VERDICT_LABEL[verdict]}</div>
-    <div class="badges">${badges}</div>
-    <h3>${esc(o.title)}</h3><div class="org">${esc(o.organization)}</div>
-    <p class="desc">${esc(o.description)}</p>${dl}
-    <div class="payout"><strong>How money reaches Nepal:</strong> ${esc(o.payout_route || o.payout_notes || 'Not confirmed.')}</div>
+    <h3>${esc(o.title)}</h3>
+    <div class="meta-line">${meta}</div>
+    <p class="desc">${esc(o.description)}</p>
+    <div class="rows">${dl}
+      <div class="row"><span class="k">Paid via</span><span class="v">${esc(o.payout_route || o.payout_notes || 'Not confirmed.')}</span></div>
+    </div>
     ${reportLine(o)}
-    <details><summary>Why this verdict: proof, eligibility &amp; payout</summary>
+    <details><summary>Why this verdict</summary>
       ${detail('What I checked', o.proof)}
       ${detail('Eligibility', o.eligibility_notes)}${detail('For Nepal', o.nepal_notes)}${detail('Payout', o.payout_notes)}
     </details>
@@ -107,15 +105,17 @@ function card(o) {
         <span class="reportmsg" role="status"></span>
       </form>
     </details>
-    <a class="apply" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">Check the official listing →</a>
-    <div class="meta">Last verified: ${esc(o.verified_at || 'not recorded')} · <a href="${esc(o.source_url || o.url)}" target="_blank" rel="noopener noreferrer">source</a></div>
+    <div class="cardfoot">
+      <a class="apply" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">Official listing →</a>
+      <span class="meta">Verified ${esc(o.verified_at || 'not recorded')} · <a href="${esc(o.source_url || o.url)}" target="_blank" rel="noopener noreferrer">source</a></span>
+    </div>
   </article>`;
 }
 
 function tickClock() {
   const el = document.getElementById('nptClock'); if (!el) return;
   const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Katmandu', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date());
-  el.textContent = 'Right now in Nepal: ' + now + ' NPT. Every deadline on this page uses this clock.';
+  el.textContent = now + ' in Nepal. Every deadline here uses this clock.';
 }
 tickClock(); setInterval(tickClock, 1000);
 
