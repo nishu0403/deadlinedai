@@ -18,7 +18,7 @@ a{color:var(--ink)}
 .hero{padding:28px 0 0}
 .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
 .brand{display:flex;align-items:baseline;gap:10px}
-.logo{font-family:var(--serif);font-size:26px;color:var(--crimson);line-height:1}
+.logo-img{width:40px;height:40px;display:block;border-radius:8px}
 h1{margin:0;font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:-.01em}
 h1 .ne{font-weight:400;color:var(--muted);font-size:20px}
 .clock{margin:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}

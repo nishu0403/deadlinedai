@@ -230,3 +230,37 @@ test measures return visits, not stored data. Ads wait.
 3. LinkedIn and X posts once real reports exist
 4. NPR 3,500 Meta test, kill line NPR 150 per signup
 5. Product Hunt and bigger spend only if week-two returns say so
+
+## Search visibility: Search Console and Bing (Nishant, 15 minutes)
+
+SEO groundwork is in the site: title and description targeting "Avsar
+Nepal student opportunities", canonical URL, robots.txt, sitemap.xml,
+Open Graph/Twitter cards with the logo, JSON-LD WebSite/Organization.
+"Avsar" alone is a crowded name (an Indian internship platform uses it),
+so the winnable queries are "Avsar Nepal", "student opportunities Nepal",
+"hackathons Nepal students". Indexing takes days to weeks. Nobody can
+promise a ranking or a date.
+
+Google Search Console:
+1. Go to search.google.com/search-console, sign in with the Google account
+   that owns the Gmail.
+2. Add property, choose URL prefix, enter https://avsar-a92g.onrender.com/
+3. Verify by HTML tag: Google shows a meta tag. Send POOKIE the tag content
+   value only, it goes in index.html head, redeploy, then click Verify.
+   (HTML file upload also works if the file is added to public/.)
+4. Sitemaps in the left menu: submit sitemap.xml.
+5. URL Inspection: paste the homepage URL, Request indexing.
+6. Check back in a week: Pages report shows indexed or why not. Coverage
+   errors get fixed, not argued with.
+
+Bing Webmaster Tools:
+1. Go to bing.com/webmasters, sign in, choose Import from Google Search
+   Console if offered. That carries verification across.
+2. Otherwise add https://avsar-a92g.onrender.com/ and verify with the meta
+   tag the same way, then submit the sitemap.
+
+Reality checks: a free Render subdomain ranks harder than a custom domain,
+and the cold start can hurt crawl quality. A domain is a later purchase
+decision, only after the 30-student test says the idea lives. Until then,
+links from GitHub, LinkedIn and college groups do more for discovery than
+any meta tag.
