@@ -21,7 +21,10 @@
     "title": "United Hacks V8",
     "uncertain": false,
     "url": "https://unitedhacksv8.devpost.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Prize delivery to Nepal not confirmed yet",
+    "proof": "Checked 21 Dec 2026: open to students, online. I registered myself from Nepal and it worked. Exact age/team rules are on the Devpost rules tab, linked as source."
   },
   {
     "category": "hackathon",
@@ -45,7 +48,10 @@
     "title": "DeveloperWeek 2027 Hackathon",
     "uncertain": false,
     "url": "https://developerweek-2027-hackathon.devpost.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Prize delivery to Nepal not confirmed yet",
+    "proof": "Checked 21 Dec 2026: rules say 18+, any country allowed. I registered solo from Nepal. Online track only, no travel."
   },
   {
     "category": "open-source",
@@ -69,7 +75,10 @@
     "title": "Google Summer of Code 2027",
     "uncertain": false,
     "url": "https://summerofcode.withgoogle.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Google stipend via its payment provider; Nepal route and tax forms to confirm",
+    "proof": "Checked 21 Dec 2026: 18+ students or recent graduates. Nepali students get in every year, so Nepal itself is not the barrier. 2027 rules were not published yet when I checked."
   },
   {
     "category": "open-source",
@@ -93,7 +102,10 @@
     "title": "CNCF LFX Mentorship 2027 Term 1",
     "uncertain": true,
     "url": "https://mentorship.lfx.linuxfoundation.org/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "not_confirmed",
+    "payout_route": "LFX stipend; amount and Nepal route not confirmed",
+    "proof": "The CNCF page was still marked planning on 21 Dec 2026 and dates may move. I have not confirmed the final project list or stipend, so I am not calling this a yes yet."
   },
   {
     "category": "internship",
@@ -117,7 +129,10 @@
     "title": "Remote DevOps Internship 2027",
     "uncertain": true,
     "url": "https://techflow.solutions/careers/devops-internship",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "not_confirmed",
+    "payout_route": "Ask for SWIFT; PayPal cannot receive in Nepal",
+    "proof": "Only the company website backs this listing. I could not verify the company anywhere else, and stipend, hours and start date were not stated. Treat with care, never pay a fee."
   },
   {
     "category": "internship",
@@ -141,7 +156,10 @@
     "title": "MERN Stack Intern",
     "uncertain": true,
     "url": "https://www.cornortech.com/careers",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "not_confirmed",
+    "payout_route": "Local Nepal payment should work; stipend not stated, confirm in writing",
+    "proof": "Nepal-based company and the listing was live on 21 Dec 2026, but pay, duration and hours were not stated. I have not confirmed terms, so no yes yet."
   },
   {
     "category": "bug-bounty",
@@ -165,7 +183,10 @@
     "title": "HackerOne — bug bounty & VDP starter programs",
     "uncertain": false,
     "url": "https://www.hackerone.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "SWIFT bank transfer to a Nepali bank (reported $100 minimum)",
+    "proof": "Checked 21 Dec 2026: programs are open to join, but government-ID KYC is required before bounty payout and only in-scope targets may be tested. PayPal cannot receive in Nepal, SWIFT is the rail."
   },
   {
     "category": "bug-bounty",
@@ -189,7 +210,10 @@
     "title": "Bugcrowd — bug bounty & VDP starter programs",
     "uncertain": false,
     "url": "https://www.bugcrowd.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Bank transfer; PayPal cannot receive in Nepal",
+    "proof": "Checked 21 Dec 2026: identity verification required before Managed Bug Bounty submissions. Only in-scope targets. Bank transfer is the realistic Nepal rail."
   },
   {
     "category": "bug-bounty",
@@ -212,7 +236,10 @@
     "title": "Intigriti — bug bounty & VDP starter programs",
     "uncertain": false,
     "url": "https://www.intigriti.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Wire transfer, confirm current options in-platform",
+    "proof": "Checked 21 Dec 2026: ID check required for payout, in-scope targets only. Wire transfer is the plausible Nepal rail; I have not confirmed current in-platform options."
   },
   {
     "category": "bug-bounty",
@@ -236,7 +263,10 @@
     "title": "YesWeHack — Dojo training & VDPs",
     "uncertain": true,
     "url": "https://www.yeswehack.com/",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "not_confirmed",
+    "payout_route": "MangoPay withdrawals; Nepal eligibility NOT verified",
+    "proof": "Training Dojo is reported KYC-exempt, but withdrawals run through MangoPay and I could not verify Nepal is on its allowed-country list. Check that before investing effort."
   },
   {
     "category": "open-source",
@@ -260,7 +290,10 @@
     "title": "Good first issue: Node.js (Express) + PostgreSQL Docker starter template",
     "uncertain": false,
     "url": "https://github.com/Casz4/Docker-templates-4-beginners-/issues/4",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-21",
+    "verdict": "can_apply",
+    "payout_route": "Unpaid open-source work; no payout needed",
+    "proof": "Checked 21 Dec 2026: public GitHub issue, comment to claim. No country, age or payout barrier. The value is the merged PR on your profile."
   },
   {
     "cost": "free",
@@ -285,7 +318,10 @@
       "react",
       "kathmandu",
       "paid"
-    ]
+    ],
+    "verdict": "cant_apply",
+    "payout_route": "NPR 10,000/month local stipend, if you are eligible",
+    "proof": "Listing requires bachelor graduates or final-semester students, on-site in Kathmandu. If you are Year 2 like me, this is a no, whatever the deadline says."
   },
   {
     "cost": "free",
@@ -310,7 +346,10 @@
       "hybrid",
       "react",
       "node"
-    ]
+    ],
+    "verdict": "not_confirmed",
+    "payout_route": "Stipend not stated; confirm amount and local payment in writing",
+    "proof": "Listing was live 21 Dec 2026 and accepts applicants elsewhere in Nepal who can relocate, but stipend was not stated and I have not verified terms. Not a confirmed yes yet."
   },
   {
     "cost": "free",
@@ -334,7 +373,10 @@
       "kathmandu",
       "paid",
       "ai"
-    ]
+    ],
+    "verdict": "cant_apply",
+    "payout_route": "Paid, amount not stated",
+    "proof": "Listing says final-year students or recent graduates only, 3 months in-person in Kathmandu. Year 2 students are out. Sourced from LinkedIn, verify the company independently."
   },
   {
     "cost": "free",
@@ -359,7 +401,10 @@
       "security",
       "lalitpur",
       "paid"
-    ]
+    ],
+    "verdict": "cant_apply",
+    "payout_route": "NPR 25,000/month as listed",
+    "proof": "Listing says final-year students only. If that is not you, skip it. Sourced from a LinkedIn post; verify on the company site before applying."
   },
   {
     "cost": "free",
@@ -384,7 +429,10 @@
       "bangladesh",
       "government",
       "csc"
-    ]
+    ],
+    "verdict": "can_apply",
+    "payout_route": "Scholarship seats; BUP covers 80%, you fund the rest",
+    "proof": "This is a Nepal Ministry call for Nepali students, checked 21 Dec 2026. Conditions apply: age limits, TU entrance merit list, max 2 subjects. Read the notice before travelling to Sanothimi."
   },
   {
     "cost": "free",
@@ -408,7 +456,10 @@
       "accounting",
       "ca",
       "nepal"
-    ]
+    ],
+    "verdict": "cant_apply",
+    "payout_route": "Course fee coverage, not cash",
+    "proof": "Requires a completed bachelor or master degree with 50% / 2.5 GPA, and people already in the CA course are excluded. Current undergrads cannot apply."
   },
   {
     "cost": "free",
@@ -432,7 +483,10 @@
       "voice-ai",
       "twilio",
       "online"
-    ]
+    ],
+    "verdict": "can_apply",
+    "payout_route": "Prize delivery to Nepal: check official rules",
+    "proof": "Checked 21 Dec 2026: Nepal is not in the excluded-country list in the official rules. You must be age of majority where you live. Twilio number costs for Nepal are a separate check."
   },
   {
     "cost": "free",
@@ -456,7 +510,10 @@
       "online",
       "beginner-friendly",
       "non-cash"
-    ]
+    ],
+    "verdict": "can_apply",
+    "payout_route": "Non-cash prizes; no payout route needed",
+    "proof": "Checked 21 Dec 2026: student hackathon, project must start on or after 25 Jan 2027. Non-cash prizes avoid the Nepal payout problem entirely."
   },
   {
     "cost": "free",
@@ -479,7 +536,10 @@
       "online",
       "supply-chain",
       "18+"
-    ]
+    ],
+    "verdict": "not_confirmed",
+    "payout_route": "Cash pool announced as coming soon; Nepal delivery not confirmed",
+    "proof": "Undergrads and recent graduates, 18+, worldwide subject to Devpost country restrictions. I have not confirmed Nepal in the final rules or how prizes would be paid here."
   },
   {
     "cost": "free",
@@ -503,7 +563,10 @@
       "mentorship",
       "foss",
       "beginner-friendly"
-    ]
+    ],
+    "verdict": "can_apply",
+    "payout_route": "Unpaid; certificate and swag by courier",
+    "proof": "Checked 21 Dec 2026: open to everyone, no student-enrolment requirement. Remote and unpaid, so there is no payout barrier. Proposals must be your own writing."
   },
   {
     "cost": "free",
@@ -527,7 +590,10 @@
       "research",
       "remote",
       "part-time"
-    ]
+    ],
+    "verdict": "not_confirmed",
+    "payout_route": "Unpaid, project costs covered per listing",
+    "proof": "Details came via a third-party directory checked 17 Dec 2026, not the official site. 18+, no degree requirement, open worldwide per that listing. Confirm on sparai.org first."
   },
   {
     "cost": "free",
@@ -551,7 +617,10 @@
       "human-rights",
       "remote",
       "unpaid"
-    ]
+    ],
+    "verdict": "not_confirmed",
+    "payout_route": "No stipend mentioned; treat as unpaid",
+    "proof": "Details came via a third-party summary of the 10 Dec 2026 call. No nationality restriction in that summary, but I have not verified it on the official UBC page."
   },
   {
     "cost": "free",
@@ -575,7 +644,10 @@
       "remote",
       "paid",
       "graduate"
-    ]
+    ],
+    "verdict": "cant_apply",
+    "payout_route": "$750/week stipend; Nepal route to confirm",
+    "proof": "For current graduate students or a graduate degree within 2 years, in aquatic sciences. Outside-US applicants are eligible, but undergrads are not."
   },
   {
     "cost": "free",
@@ -599,7 +671,10 @@
       "remote",
       "writing",
       "unpaid"
-    ]
+    ],
+    "verdict": "can_apply",
+    "payout_route": "Unpaid; certificate on completion",
+    "proof": "Checked 21 Dec 2026: journalism/communication students, recent graduates, or self-taught writers with published work, anywhere. Unpaid, so no payout barrier."
   },
   {
     "cost": "free",
@@ -623,6 +698,9 @@
       "paid",
       "mentorship",
       "watchlist"
-    ]
+    ],
+    "verdict": "not_confirmed",
+    "payout_route": "$7,000 stipend; Nepal payout rail to confirm",
+    "proof": "May 2027 dates are expected from the program pattern, not announced when I checked on 21 Dec 2026. Watchlist only until outreachy.org confirms the cohort."
   }
 ]

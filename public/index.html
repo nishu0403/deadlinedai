@@ -4,31 +4,52 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avsar अवसर — Opportunities for Nepali Students</title>
-<meta name="description" content="Curated hackathons, internships, open-source programs and bug bounties for Nepali students — deadlines in Nepal time, with eligibility and payout notes that actually apply to Nepal.">
+<meta name="description" content="Hackathons, internships, open-source programs and bug bounties checked for Nepali students: can you apply, how does the money reach Nepal, and what proof backs that answer. Deadlines in Nepal time.">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <div class="brand"><span class="logo">अ</span><div><h1>Avsar <span class="ne">अवसर</span></h1><p class="tag">Built by a Nepali student who got tired of converting EST at midnight.</p><p class="clock" id="nptClock" aria-label="Current Nepal time"></p></div></div>
-    <p class="sub">Every listing here passed three questions first. When does it close in <strong>Nepal time (UTC+5:45)</strong>? Can a student here actually apply, or is there a final-year trap in the fine print? And if it pays, can the money even reach Nepal? PayPal can't receive here. I check so you don't find out after three weeks of work.</p>
+    <p class="sub">Every card starts with a verdict, not a sales pitch: <strong>you can apply from Nepal</strong>, <strong>skip this one</strong>, or <strong>not confirmed yet</strong>. Under it, how the money would actually reach Nepal and what I checked to say so. Deadlines in <strong>Nepal time (UTC+5:45)</strong>, because "11:59 PM EST" has cost people submissions. Verdicts are for a typical undergrad who is not in final year. Final-year students, read the proof line, some red cards are green for you.</p>
     <div class="searchbar">
       <input id="search" type="search" placeholder="Search — try “devops”, “gsoc”, “docker”…" aria-label="Search opportunities">
       <label class="check"><input type="checkbox" id="openOnly"> Open only</label>
     </div>
     <nav id="filters" class="filters" aria-label="Category filters"></nav>
+    <nav id="verdictFilters" class="filters verdicts" aria-label="Verdict filters"></nav>
     <section id="closingSoon" class="closing" aria-label="Closing soon in Nepal time"></section>
   </div>
 </header>
 <main class="wrap">
-  <p id="status" class="status">Loading opportunities…</p>
-  <section id="grid" class="grid" aria-live="polite"></section>
+  <p id="status" class="status">Waking the site up. Free hosting sleeps when nobody visits, so the first load can take up to a minute. The listings are coming, this part is my hosting being cheap, not your internet.</p>
+  <section id="grid" class="grid" aria-live="polite">
+      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w85"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+    </section>
+  <section class="alerts" id="alerts">
+    <h2>Deadline alerts, honestly</h2>
+    <p>Join the list and tell me your year and what you care about. Full truth: alerts are not sending yet. I have the list and a digest preview that matches listings to subscribers, but no mail provider wired up, and I won't pretend otherwise. First alerts go out once that is connected. Joining now means you are first in line, and it tells me people actually want this.</p>
+    <form id="alertForm" class="alertform">
+      <input id="alertEmail" type="email" required placeholder="your@email.com" aria-label="Email for deadline alerts">
+      <select id="alertYear" aria-label="Your year">
+        <option value="">Year?</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4 / final year</option><option>Recent graduate</option>
+      </select>
+      <select id="alertCat" aria-label="What you care about">
+        <option value="">Everything</option><option value="hackathon">Hackathons</option><option value="internship">Internships</option><option value="open-source">Open source</option><option value="bug-bounty">Bug bounties</option><option value="fellowship">Fellowships</option>
+      </select>
+      <button type="submit">Join the list</button>
+    </form>
+    <p id="alertMsg" class="alertmsg" role="status"></p>
+  </section>
   <section class="note">
     <h2>Why I made it Nepal-only</h2>
     <ul>
       <li>“11:59 PM EST” has cost people submissions. Here it just says the Nepal time, with days left.</li>
       <li>PayPal cannot receive money in Nepal and crypto is banned here. If a bounty only pays that way, the card says so before you start, not after you win.</li>
       <li>Final-year-only, 18+, full-time terms that clash with classes, KYC you'll need ID for. Marked on the card. I hit the final-year trap myself the day I built this.</li>
+      <li>Applied somewhere? Got selected, rejected, or actually paid? Report it on the card. "1 student got paid via SWIFT" is worth more than anything I can check by hand, and it is the one thing a copied list cannot copy.</li>
     </ul>
   </section>
 </main>

@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 const CATEGORIES = ['hackathon', 'internship', 'open-source', 'bug-bounty', 'fellowship'];
+const VERDICTS = ['can_apply', 'cant_apply', 'not_confirmed'];
+const REPORT_OUTCOMES = ['applied', 'selected', 'paid', 'rejected'];
 
 function openDb(dbPath) {
   if (dbPath && dbPath !== ':memory:') {
@@ -39,9 +41,30 @@ function openDb(dbPath) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       email TEXT NOT NULL UNIQUE,
       categories TEXT NOT NULL DEFAULT '[]',
+      year TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      opportunity_id INTEGER NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE,
+      outcome TEXT NOT NULL CHECK (outcome IN ('applied','selected','paid','rejected')),
+      payout_method TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      year TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_reports_opp ON reports(opportunity_id);
   `);
+  const cols = db.prepare('PRAGMA table_info(opportunities)').all().map(c => c.name);
+  for (const [name, ddl] of [
+    ['verdict', "TEXT NOT NULL DEFAULT 'not_confirmed'"],
+    ['payout_route', "TEXT NOT NULL DEFAULT ''"],
+    ['proof', "TEXT NOT NULL DEFAULT ''"],
+  ]) {
+    if (!cols.includes(name)) db.exec(`ALTER TABLE opportunities ADD COLUMN ${name} ${ddl}`);
+  }
+  const subCols = db.prepare('PRAGMA table_info(subscribers)').all().map(c => c.name);
+  if (!subCols.includes('year')) db.exec("ALTER TABLE subscribers ADD COLUMN year TEXT NOT NULL DEFAULT ''");
   return db;
 }
 
@@ -52,4 +75,4 @@ function rowToOpportunity(row) {
   return { ...row, tags, uncertain: Boolean(row.uncertain) };
 }
 
-module.exports = { openDb, rowToOpportunity, CATEGORIES };
+module.exports = { openDb, rowToOpportunity, CATEGORIES, VERDICTS, REPORT_OUTCOMES };

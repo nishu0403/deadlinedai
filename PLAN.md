@@ -4,6 +4,12 @@ Flagship product for Nishant Pandey (Year 2, BSc (Hons) Computer Systems Enginee
 
 **Positioning:** the opportunities platform that answers the questions Nepali students actually have — *When does it close in NPT? Can I apply? How do I get paid in Nepal? Is it legit?* That curation layer is the moat; listings alone are a commodity.
 
+**Competitors (named by Nishant's brother, 21 Dec 2026):** Nepvents covers hackathons/tech events in Nepal; Afterclass launched 2026 for internships. Avsar does not out-list them. The difference: per-listing verdict (can apply / can't / not confirmed) with proof, payout route to Nepal, and student reports (applied/selected/paid-how). Reports are the part a copied list cannot copy, and they need users first.
+
+**Brother's 30-day test:** show it to 30 students outside close friends, watch them use it, one alert signup (done, honest copy), find 2 helpers from other colleges to check listings, count week-two returns. Fewer than ~5 of 30 returning means change the idea before adding features. Do not build yet: mobile app, AI matching, paid plans. Money: never charge students early; later, clearly marked featured listings for organisers/colleges only if an audience exists.
+
+**v2 shipped 21 Dec 2026:** verdict + payout_route + proof on all 26 listings (12 yes / 5 no / 9 not confirmed), verdict filter, anonymous student reports with counts on cards, alerts signup with year/category prefs + admin digest preview (no mail provider, copy says so), skeleton + localStorage stale-while-revalidate for Render cold starts, UptimeRobot free ping documented (needs Nishant's account).
+
 ## Phase 0 — MVP (done, 21 Dec 2026)
 
 - Express + SQLite API, 5 categories, search/filter/sort, admin CRUD

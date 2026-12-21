@@ -176,3 +176,76 @@ describe('security hardening', () => {
     expect(last.status).toBe(429);
   });
 });
+
+describe('v2 verdicts', () => {
+  test('every seeded listing has a verdict, payout route and proof', async () => {
+    const res = await request(app).get('/api/opportunities');
+    for (const o of res.body.opportunities) {
+      expect(['can_apply', 'cant_apply', 'not_confirmed']).toContain(o.verdict);
+      expect(o.payout_route.length).toBeGreaterThan(3);
+      expect(o.proof.length).toBeGreaterThan(20);
+    }
+  });
+  test('final-year traps are cant_apply, uncertain ones are not dressed as yes', async () => {
+    const res = await request(app).get('/api/opportunities?verdict=cant_apply');
+    expect(res.body.count).toBe(5);
+    expect(res.body.opportunities.some(o => o.title.includes('Clock B'))).toBe(true);
+    const nc = await request(app).get('/api/opportunities?verdict=not_confirmed');
+    expect(nc.body.opportunities.some(o => o.title.includes('YesWeHack'))).toBe(true);
+    expect((await request(app).get('/api/opportunities?verdict=maybe')).status).toBe(400);
+  });
+});
+
+describe('v2 student reports', () => {
+  test('report, counts on listing and card payload, paid via method', async () => {
+    const list = await request(app).get('/api/opportunities?category=bug-bounty');
+    const id = list.body.opportunities[0].id;
+    expect(list.body.opportunities[0].report_counts).toEqual({ applied: 0, selected: 0, paid: 0, rejected: 0, paid_via: [] });
+    const r1 = await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'applied', year: 'Year 2' });
+    expect(r1.status).toBe(201);
+    const r2 = await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'paid', payout_method: 'SWIFT', note: 'Took 9 days' });
+    expect(r2.body.report_counts).toMatchObject({ applied: 1, paid: 1 });
+    expect(r2.body.report_counts.paid_via).toEqual([{ method: 'SWIFT', count: 1 }]);
+    const after = await request(app).get(`/api/opportunities/${id}`);
+    expect(after.body.report_counts.applied).toBe(1);
+    const counts = await request(app).get(`/api/listings/${id}/reports`);
+    expect(counts.body.report_counts.paid).toBe(1);
+  });
+  test('report validation: bad outcome, missing listing, links in note', async () => {
+    const list = await request(app).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    expect((await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'won' })).status).toBe(400);
+    expect((await request(app).post('/api/listings/99999/reports').send({ outcome: 'applied' })).status).toBe(404);
+    expect((await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'applied', note: 'see https://spam.example' })).status).toBe(400);
+  });
+  test('admin reports list requires token and shows notes', async () => {
+    const list = await request(app).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'selected', note: 'Interview next week' });
+    expect((await request(app).get('/api/reports')).status).toBe(401);
+    const res = await request(app).get('/api/reports').set('Authorization', 'Bearer test-token');
+    expect(res.body.count).toBe(1);
+    expect(res.body.reports[0].note).toBe('Interview next week');
+  });
+});
+
+describe('v2 alerts', () => {
+  test('subscribe stores year and categories, re-subscribe updates prefs', async () => {
+    const r = await request(app).post('/api/subscribe').send({ email: 'a@example.com', categories: ['hackathon'], year: 'Year 2' });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ year: 'Year 2', categories: ['hackathon'] });
+    const again = await request(app).post('/api/subscribe').send({ email: 'a@example.com', categories: ['internship'], year: 'Year 3' });
+    expect(again.body.status).toBe('already_subscribed');
+    const subs = await request(app).get('/api/subscribers').set('Authorization', 'Bearer test-token');
+    expect(subs.body.subscribers[0]).toMatchObject({ year: 'Year 3', categories: ['internship'] });
+  });
+  test('digest preview is admin-only and honest that nothing sends', async () => {
+    await request(app).post('/api/subscribe').send({ email: 'b@example.com', categories: [] });
+    expect((await request(app).get('/api/admin/digest?days=365')).status).toBe(401);
+    const res = await request(app).get('/api/admin/digest?days=365').set('Authorization', 'Bearer test-token');
+    expect(res.body.sending).toBe(false);
+    expect(res.body.digests[0].email).toBe('b@example.com');
+    expect(res.body.digests[0].listings.length).toBeGreaterThan(0);
+    expect((await request(app).get('/api/admin/digest?days=0').set('Authorization', 'Bearer test-token')).status).toBe(400);
+  });
+});

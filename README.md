@@ -8,11 +8,17 @@ Avsar is my attempt to check those traps before a student spends weeks on an app
 
 Right now it's 26 listings, checked by hand on 21 Dec 2026. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
-![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-23%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-30%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## What it does
 
-Hackathons, internships, open-source programs, bug bounties and fellowships, filtered for Nepal. Deadlines in NPT with a countdown, because UTC+5:45 is easy to get wrong at midnight. Eligibility and payout notes on every card. A source link and the date I last checked it. Search and category filters, nothing fancy.
+Hackathons, internships, open-source programs, bug bounties and fellowships, filtered for Nepal. Deadlines in NPT with a countdown, because UTC+5:45 is easy to get wrong at midnight. Search and category filters, nothing fancy.
+
+Every card now starts with a verdict. **You can apply from Nepal**, **skip this one**, or **not confirmed yet**, written for a typical undergrad who is not in final year. Under it: how the money would reach Nepal, and a proof line saying what I actually checked. Of the 26 listings, 12 are a yes, 5 are a no, and 9 are not confirmed. That last number is the honest one. I would rather show nine question marks than nine fake yeses.
+
+Students can also report back on a card: applied, selected, rejected, got paid and how. Anonymous, one tap. "1 student got paid via SWIFT" is worth more than anything I can check by hand, and it is the one thing a copied list cannot copy. Counts are self-reported and labelled that way. Nobody has reported yet, so the cards say that too.
+
+My brother read the first version and told me the truth: a hand-made list is easy to copy and easy to abandon, Nepal time is a feature not a product, and I am the whole system. He is right on all three. Verdicts with proof and student reports are my answer to the first two. The third one, what happens during my exams, I have not solved. Two helpers from other colleges checking listings is the plan, and it needs actual humans to say yes.
 
 Seed data (26 listings) includes United Hacks V8 and DeveloperWeek 2027, which I'm registered for, Google Summer of Code 2027, CNCF LFX, Season of KDE, Nepal internships, and the big bug-bounty platforms with notes on which payout rails actually work from here. Some of these I can't apply to myself yet. They stay in, labelled, because a final-year student reading this is not me.
 
@@ -20,13 +26,13 @@ Seed data (26 listings) includes United Hacks V8 and DeveloperWeek 2027, which I
 
 Plain HTML/CSS/JS, no React yet. I am still learning React properly and I didn't want a framework I half-understand sitting between me and shipping. The trade-off is real: no detail pages, no shareable listing links. That's phase 2, when I can do it without copying patterns blindly.
 
-SQLite through Node's built-in `node:sqlite`. One runtime dependency, Express. Installs stay fast, the Docker image stays small, and I can explain every part of it in an interview. The cost: on Render's free tier the database is ephemeral, so it re-seeds on restart and reminder signups don't survive. Fine for now. Not fine forever.
+SQLite through Node's built-in `node:sqlite`. One runtime dependency, Express. Installs stay fast, the Docker image stays small, and I can explain every part of it in an interview. The cost: on Render's free tier the database is ephemeral, so it re-seeds on restart and signups and student reports don't survive a restart. That one hurts more now that reports matter. A persistent volume or a hosted Postgres is the fix, and it moves up the list.
 
 The name. "Avsar" means opportunity, and it's crowded. There's already an Indian internship platform with a similar name, and Awasar is a Nepali jobs portal. I may rename this before pushing it widely. I haven't decided, and pretending otherwise would be fake confidence.
 
 ## What's honestly not done
 
-- Reminder emails. The subscribe endpoint stores addresses, nothing sends yet. A form that collects emails and does nothing is worse than no form, so the UI doesn't push it.
+- Reminder emails. The signup form is on the page now, with year and interests, and the copy says plainly that alerts are not sending yet. There is a digest preview endpoint that matches closing listings to subscribers, but no mail provider connected. Joining today gets you first in line, not an email tomorrow.
 - Accounts, saved listings, application tracking. Planned, not built.
 - Automatic re-checking. Listings go stale and I re-verify by hand. Dates on every card so you can judge for yourself.
 - A custom domain. Free subdomain until this earns one.
@@ -79,10 +85,14 @@ npm test
 |---|---|---|---|
 | GET | `/api/health` | – | Health check |
 | GET | `/api/categories` | – | List categories |
-| GET | `/api/opportunities` | – | List; filters: `category`, `q` (search), `cost`, `location_type`, `open_only=true`, `sort=deadline\|newest\|title` |
+| GET | `/api/opportunities` | – | List; filters: `category`, `verdict=can_apply\|cant_apply\|not_confirmed`, `q` (search), `cost`, `location_type`, `open_only=true`, `sort=deadline\|newest\|title`. Each listing carries `verdict`, `payout_route`, `proof`, `report_counts` |
+| POST | `/api/listings/:id/reports` | – | Anonymous student report: `outcome=applied\|selected\|paid\|rejected`, optional `payout_method`, `note`, `year` |
+| GET | `/api/listings/:id/reports` | – | Report counts for one listing |
+| GET | `/api/reports` | Bearer `ADMIN_TOKEN` | All student reports with notes |
+| GET | `/api/admin/digest?days=7` | Bearer `ADMIN_TOKEN` | Deadline digest preview per subscriber. Preview only, nothing sends |
 | GET | `/api/opportunities/upcoming?days=30` | – | Deadlines within N days (1–365), soonest first, with `days_left` |
 | GET | `/api/opportunities/:id` | – | One opportunity |
-| POST | `/api/subscribe` | – | Subscribe an email (optional `categories`) for deadline reminders — storage only, no mail sent yet |
+| POST | `/api/subscribe` | – | Join the deadline-alert list (optional `categories`, `year`) — stored only, no mail sent yet |
 | GET | `/api/subscribers` | Bearer `ADMIN_TOKEN` | List reminder subscribers |
 | POST | `/api/opportunities` | Bearer `ADMIN_TOKEN` | Create |
 | PUT | `/api/opportunities/:id` | Bearer `ADMIN_TOKEN` | Update (partial) |
@@ -98,6 +108,16 @@ curl -X POST http://localhost:3000/api/opportunities \
 ```
 
 Deadlines are stored as ISO 8601 UTC and displayed in NPT — `2027-06-01T18:15:00Z` is exactly midnight NPT.
+
+## Not the only ones doing this
+
+Nepvents already covers hackathons and tech events in Nepal. Afterclass launched this year for internships. If all Avsar was is another list, those two would win and should. The difference I am betting on: a verdict per listing with proof behind it, how the money reaches Nepal, and reports from students who actually applied. A list can be copied in a weekend. "Three students applied, one got paid via SWIFT, here is the rule that says you are eligible" cannot.
+
+Whether that bet is right is not a code question. The test is 30 students outside my close friends, watch them use it, count who comes back in week two. If fewer than about 5 return, I change the idea before adding features. No mobile app, no AI matching, no paid plans until then. Those feel like progress while you avoid talking to users.
+
+## The slow first load
+
+Render's free tier sleeps when unused, so a cold visit can take about a minute. Repeat visitors now see their last visit's listings instantly from cache while the server wakes. For first visits, the honest fixes are a paid instance or a free uptime ping: UptimeRobot's free plan can hit `/api/health` every 5 minutes and keep the service awake. That needs an account in my name, so it is on my list, not automated here. Pinging to dodge a free tier's sleep is a workaround, and if the site gets real users the right answer is paying for hosting like an adult.
 
 ## Roadmap, with doubts attached
 

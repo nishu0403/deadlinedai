@@ -2,9 +2,9 @@
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
-const { rowToOpportunity, CATEGORIES } = require('./db');
+const { rowToOpportunity, CATEGORIES, VERDICTS, REPORT_OUTCOMES } = require('./db');
 
-const FIELDS = ['title','organization','category','description','url','source_url','location_type','location','cost','opens_at','deadline_at','eligibility_notes','nepal_notes','payout_notes','verified_at'];
+const FIELDS = ['title','organization','category','description','url','source_url','location_type','location','cost','opens_at','deadline_at','eligibility_notes','nepal_notes','payout_notes','verified_at','verdict','payout_route','proof'];
 
 function validate(body, partial) {
   const errors = [];
@@ -27,6 +27,7 @@ function validate(body, partial) {
     if (body[f] != null && Number.isNaN(Date.parse(body[f]))) errors.push(`${f} must be an ISO 8601 date/time or null`);
   }
   if (body.tags !== undefined && !Array.isArray(body.tags)) errors.push('tags must be an array of strings');
+  if (body.verdict !== undefined && !VERDICTS.includes(body.verdict)) errors.push(`verdict must be one of: ${VERDICTS.join(', ')}`);
   return errors;
 }
 
@@ -56,15 +57,38 @@ function createApp(db, opts = {}) {
     next();
   };
 
+  // Student report counts per listing, e.g. { applied: 3, paid: 1 }.
+  // Reports are anonymous and self-reported; counts are shown as-is.
+  const withReportCounts = (opps) => {
+    if (!opps.length) return opps;
+    const ids = opps.map(o => o.id);
+    const rows = db.prepare(
+      `SELECT opportunity_id, outcome, COUNT(*) AS c FROM reports WHERE opportunity_id IN (${ids.map(() => '?').join(',')}) GROUP BY opportunity_id, outcome`
+    ).all(...ids);
+    const paidVia = db.prepare(
+      `SELECT opportunity_id, payout_method, COUNT(*) AS c FROM reports
+       WHERE outcome = 'paid' AND payout_method != '' AND opportunity_id IN (${ids.map(() => '?').join(',')})
+       GROUP BY opportunity_id, payout_method ORDER BY c DESC`
+    ).all(...ids);
+    const byId = new Map(opps.map(o => [o.id, { applied: 0, selected: 0, paid: 0, rejected: 0, paid_via: [] }]));
+    for (const r of rows) if (byId.has(r.opportunity_id)) byId.get(r.opportunity_id)[r.outcome] = r.c;
+    for (const r of paidVia) if (byId.has(r.opportunity_id)) byId.get(r.opportunity_id).paid_via.push({ method: r.payout_method, count: r.c });
+    return opps.map(o => ({ ...o, report_counts: byId.get(o.id) }));
+  };
+
   app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'avsar', timezone: 'Asia/Katmandu' }));
   app.get('/api/categories', (req, res) => res.json({ categories: CATEGORIES }));
 
   app.get('/api/opportunities', (req, res) => {
-    const { category, q, cost, location_type, sort } = req.query;
+    const { category, q, cost, location_type, sort, verdict } = req.query;
     const where = [], params = [];
     if (category) {
       if (!CATEGORIES.includes(category)) return res.status(400).json({ error: `category must be one of: ${CATEGORIES.join(', ')}` });
       where.push('category = ?'); params.push(category);
+    }
+    if (verdict) {
+      if (!VERDICTS.includes(verdict)) return res.status(400).json({ error: `verdict must be one of: ${VERDICTS.join(', ')}` });
+      where.push('verdict = ?'); params.push(verdict);
     }
     if (cost) { where.push('cost = ?'); params.push(cost); }
     if (location_type) { where.push('location_type = ?'); params.push(location_type); }
@@ -81,7 +105,7 @@ function createApp(db, opts = {}) {
     if (sort === 'title') order = 'title COLLATE NOCASE ASC';
     const sql = `SELECT * FROM opportunities ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order}`;
     const rows = db.prepare(sql).all(...params);
-    res.json({ count: rows.length, opportunities: rows.map(rowToOpportunity) });
+    res.json({ count: rows.length, opportunities: withReportCounts(rows.map(rowToOpportunity)) });
   });
 
   // Deadline-reminder foundation: opportunities closing within N days (default 30),
@@ -102,7 +126,7 @@ function createApp(db, opts = {}) {
       o.days_left = Math.ceil((Date.parse(o.deadline_at) - now.getTime()) / 86400000);
       return o;
     });
-    res.json({ count: opportunities.length, days, timezone: 'Asia/Katmandu', opportunities });
+    res.json({ count: opportunities.length, days, timezone: 'Asia/Katmandu', opportunities: withReportCounts(opportunities) });
   });
 
   // Email subscribe for deadline reminders (storage only; no mail is sent yet).
@@ -122,28 +146,93 @@ function createApp(db, opts = {}) {
     if (!Array.isArray(categories) || categories.some(c => !CATEGORIES.includes(c))) {
       return res.status(400).json({ error: `categories must be an array drawn from: ${CATEGORIES.join(', ')}` });
     }
+    const year = String((req.body || {}).year || '').trim().slice(0, 40);
     const existing = db.prepare('SELECT id FROM subscribers WHERE email = ?').get(email);
-    if (existing) return res.status(200).json({ status: 'already_subscribed', email });
-    db.prepare('INSERT INTO subscribers (email, categories) VALUES (?, ?)').run(email, JSON.stringify(categories));
-    res.status(201).json({ status: 'subscribed', email, categories });
+    if (existing) {
+      db.prepare('UPDATE subscribers SET categories = ?, year = ? WHERE email = ?').run(JSON.stringify(categories), year, email);
+      return res.status(200).json({ status: 'already_subscribed', email, categories, year });
+    }
+    db.prepare('INSERT INTO subscribers (email, categories, year) VALUES (?, ?, ?)').run(email, JSON.stringify(categories), year);
+    res.status(201).json({ status: 'subscribed', email, categories, year });
   });
 
   app.get('/api/subscribers', requireAdmin, (req, res) => {
-    const rows = db.prepare('SELECT id, email, categories, created_at FROM subscribers ORDER BY id ASC').all();
+    const rows = db.prepare('SELECT id, email, categories, year, created_at FROM subscribers ORDER BY id ASC').all();
     res.json({ count: rows.length, subscribers: rows.map(r => ({ ...r, categories: JSON.parse(r.categories || '[]') })) });
+  });
+
+  // Anonymous student reports: "I applied / got selected / got paid this way".
+  // This is the part a copied list cannot copy. Self-reported, so the UI
+  // labels counts as student reports, not verified facts.
+  const reportHits = new Map();
+  app.post('/api/listings/:id/reports', (req, res) => {
+    const nowMs = Date.now();
+    const hits = (reportHits.get(req.ip) || []).filter(t => nowMs - t < 3600000);
+    if (hits.length >= 20) return res.status(429).json({ error: 'Too many reports from this connection; try again later' });
+    const opp = db.prepare('SELECT id FROM opportunities WHERE id = ?').get(req.params.id);
+    if (!opp) return res.status(404).json({ error: 'Opportunity not found' });
+    const b = req.body || {};
+    if (!REPORT_OUTCOMES.includes(b.outcome)) {
+      return res.status(400).json({ error: `outcome must be one of: ${REPORT_OUTCOMES.join(', ')}` });
+    }
+    const payoutMethod = String(b.payout_method || '').trim().slice(0, 60);
+    const note = String(b.note || '').trim().slice(0, 280);
+    const year = String(b.year || '').trim().slice(0, 40);
+    if (/https?:\/\//i.test(note)) return res.status(400).json({ error: 'Links are not allowed in report notes' });
+    hits.push(nowMs); reportHits.set(req.ip, hits);
+    const info = db.prepare('INSERT INTO reports (opportunity_id, outcome, payout_method, note, year) VALUES (?, ?, ?, ?, ?)')
+      .run(opp.id, b.outcome, payoutMethod, note, year);
+    const counts = withReportCounts([{ id: opp.id }])[0].report_counts;
+    res.status(201).json({ status: 'reported', id: Number(info.lastInsertRowid), report_counts: counts });
+  });
+
+  app.get('/api/listings/:id/reports', (req, res) => {
+    const opp = db.prepare('SELECT id FROM opportunities WHERE id = ?').get(req.params.id);
+    if (!opp) return res.status(404).json({ error: 'Opportunity not found' });
+    const counts = withReportCounts([{ id: opp.id }])[0].report_counts;
+    res.json({ opportunity_id: opp.id, report_counts: counts });
+  });
+
+  app.get('/api/reports', requireAdmin, (req, res) => {
+    const rows = db.prepare(
+      `SELECT r.id, r.opportunity_id, o.title, r.outcome, r.payout_method, r.note, r.year, r.created_at
+       FROM reports r JOIN opportunities o ON o.id = r.opportunity_id ORDER BY r.id DESC`
+    ).all();
+    res.json({ count: rows.length, reports: rows });
+  });
+
+  // Deadline digest preview (admin). No mail provider is wired up yet, so
+  // nothing is sent; this shows exactly what each subscriber would get.
+  app.get('/api/admin/digest', requireAdmin, (req, res) => {
+    const days = req.query.days === undefined ? 7 : Number(req.query.days);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      return res.status(400).json({ error: 'days must be an integer between 1 and 365' });
+    }
+    const now = new Date();
+    const until = new Date(now.getTime() + days * 86400000);
+    const closing = db.prepare(
+      'SELECT * FROM opportunities WHERE deadline_at IS NOT NULL AND deadline_at >= ? AND deadline_at <= ? ORDER BY deadline_at ASC'
+    ).all(now.toISOString(), until.toISOString()).map(rowToOpportunity);
+    const subs = db.prepare('SELECT email, categories, year FROM subscribers ORDER BY id ASC').all();
+    const digests = subs.map(sub => {
+      const cats = JSON.parse(sub.categories || '[]');
+      const matched = closing.filter(o => !cats.length || cats.includes(o.category));
+      return { email: sub.email, year: sub.year, categories: cats, listings: matched.map(o => ({ title: o.title, verdict: o.verdict, deadline_at: o.deadline_at })) };
+    });
+    res.json({ sending: false, note: 'Preview only. No mail provider connected yet, nothing was sent.', days, closing_count: closing.length, digests });
   });
 
   app.get('/api/opportunities/:id', (req, res) => {
     const row = db.prepare('SELECT * FROM opportunities WHERE id = ?').get(req.params.id);
     if (!row) return res.status(404).json({ error: 'Opportunity not found' });
-    res.json(rowToOpportunity(row));
+    res.json(withReportCounts([rowToOpportunity(row)])[0]);
   });
 
   app.post('/api/opportunities', requireAdmin, (req, res) => {
     const errors = validate(req.body || {}, false);
     if (errors.length) return res.status(400).json({ errors });
     const b = req.body;
-    const values = FIELDS.map(f => b[f] ?? (f === 'source_url' ? b.url : f === 'location_type' ? 'remote' : f === 'cost' ? 'free' : f.endsWith('_at') ? null : ''));
+    const values = FIELDS.map(f => b[f] ?? (f === 'source_url' ? b.url : f === 'location_type' ? 'remote' : f === 'cost' ? 'free' : f.endsWith('_at') ? null : f === 'verdict' ? 'not_confirmed' : ''));
     const info = db.prepare(`INSERT INTO opportunities (${FIELDS.join(',')}, tags, uncertain) VALUES (${FIELDS.map(() => '?').join(',')}, ?, ?)`)
       .run(...values, JSON.stringify(b.tags || []), b.uncertain ? 1 : 0);
     const row = db.prepare('SELECT * FROM opportunities WHERE id = ?').get(Number(info.lastInsertRowid));
