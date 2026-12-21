@@ -1,11 +1,12 @@
 'use strict';
 const CATS = ['all', 'hackathon', 'internship', 'open-source', 'bug-bounty', 'fellowship'];
 const VERDICTS = [
-  ['all', 'all verdicts'],
-  ['can_apply', '✓ you can apply'],
-  ['cant_apply', '✕ skip this one'],
-  ['not_confirmed', '? not confirmed'],
+  ['all', 'All'],
+  ['can_apply', '✓ Can apply'],
+  ['cant_apply', '✕ Skip'],
+  ['not_confirmed', '? Not confirmed'],
 ];
+let activeSort = 'deadline';
 let activeCat = 'all';
 let activeVerdict = 'all';
 const grid = document.getElementById('grid');
@@ -19,22 +20,30 @@ fetch('/api/health').catch(() => {});
 
 for (const c of CATS) {
   const b = document.createElement('button');
-  b.className = 'chip' + (c === 'all' ? ' active' : '');
+  b.className = 'cat-tab' + (c === 'all' ? ' active' : '');
   b.textContent = c.replace('-', ' ');
-  b.onclick = () => { activeCat = c; filtersEl.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b)); load(); };
+  b.onclick = () => { activeCat = c; filtersEl.querySelectorAll('.cat-tab').forEach(x => x.classList.toggle('active', x === b)); load(); };
   filtersEl.appendChild(b);
 }
 for (const [value, label] of VERDICTS) {
   const b = document.createElement('button');
-  b.className = 'chip vchip' + (value === 'all' ? ' active' : '');
+  b.className = 'seg-btn' + (value === 'all' ? ' active' : '');
   b.dataset.verdict = value;
   b.textContent = label;
-  b.onclick = () => { activeVerdict = value; verdictEl.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b)); load(); };
+  b.onclick = () => { activeVerdict = value; verdictEl.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b)); load(); };
   verdictEl.appendChild(b);
 }
 let timer;
 document.getElementById('search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 250); });
 document.getElementById('openOnly').addEventListener('change', load);
+document.getElementById('sortSelect').addEventListener('change', (e) => { activeSort = e.target.value; load(); });
+document.getElementById('searchBtn').addEventListener('click', () => {
+  load();
+  document.getElementById('opportunities').scrollIntoView({ behavior: 'smooth' });
+});
+document.getElementById('search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('searchBtn').click();
+});
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const npt = iso => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Katmandu', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso)) + ' NPT';
@@ -76,7 +85,7 @@ function card(o) {
     + (o.uncertain ? ' &nbsp;·&nbsp; <span class="warn">not fully verified</span>' : '');
   const detail = (label, text) => text ? `<p><strong>${label}:</strong> ${esc(text)}</p>` : '';
   return `<article class="card">
-    <div class="verdict ${verdict}">${VERDICT_LABEL[verdict]}</div>
+    <div class="card-top"><span class="verdict ${verdict}">${VERDICT_LABEL[verdict]}</span><span class="cat-chip">${esc(o.category.replace('-', ' '))}</span></div>
     <h3>${esc(o.title)}</h3>
     <div class="meta-line">${meta}</div>
     <p class="desc">${esc(o.description)}</p>
@@ -115,15 +124,28 @@ function card(o) {
 function tickClock() {
   const el = document.getElementById('nptClock'); if (!el) return;
   const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Katmandu', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date());
-  el.textContent = now + ' in Nepal. Every deadline here uses this clock.';
+  el.textContent = now + ' NPT · Nepal';
 }
 tickClock(); setInterval(tickClock, 1000);
 
 function renderClosingSoon(list) {
   const el = document.getElementById('closingSoon'); if (!el) return;
+  const section = document.getElementById('closingSection');
   const soon = list.filter(o => o.deadline_at && new Date(o.deadline_at) > Date.now() && new Date(o.deadline_at) - Date.now() < 14 * 864e5)
     .sort((x, y) => new Date(x.deadline_at) - new Date(y.deadline_at)).slice(0, 4);
-  el.innerHTML = soon.length ? '<strong>Closing soon, Nepal time:</strong> ' + soon.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a> <span>(${esc(countdown(o.deadline_at).text)})</span>`).join(' · ') : '';
+  if (section) section.hidden = !soon.length;
+  el.innerHTML = soon.map(o => {
+    const c = countdown(o.deadline_at);
+    const days = Math.floor((new Date(o.deadline_at) - Date.now()) / 864e5);
+    const verdict = VERDICT_LABEL[o.verdict] ? o.verdict : 'not_confirmed';
+    return `<a class="deal-card" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">
+      <span class="deal-badge${days <= 3 ? ' urgent' : ''}">${esc(c.text)}</span>
+      <h3>${esc(o.title)}</h3>
+      <p class="deal-org">${esc(o.organization || '')}</p>
+      <p class="deal-deadline">Deadline<strong>${esc(npt(o.deadline_at))}</strong></p>
+      <span class="deal-verdict ${verdict}">${VERDICT_LABEL[verdict]}</span>
+    </a>`;
+  }).join('');
 }
 
 function render(data, note) {
@@ -164,6 +186,7 @@ async function load() {
   const q = document.getElementById('search').value.trim();
   if (q) params.set('q', q);
   if (document.getElementById('openOnly').checked) params.set('open_only', 'true');
+  if (activeSort !== 'deadline') params.set('sort', activeSort);
   const isDefault = ![...params.keys()].length;
   // Stale-while-revalidate: repeat visitors see last visit's listings
   // instantly while the free server wakes up, then fresh data replaces them.
@@ -176,7 +199,7 @@ async function load() {
   try {
     const res = await fetch('/api/opportunities?' + params);
     const data = await res.json();
-    if (isDefault) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* ignore */ } }
+    if (isDefault) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* ignore */ } const hc = document.getElementById('heroCount'); if (hc && data.count) hc.textContent = data.count; }
     render(data);
   } catch {
     if (!grid.querySelector('.card:not(.skeleton)')) {

@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="DeadlineDai — Can you apply from Nepal?">
 <meta name="twitter:description" content="Verdicts, payout routes and proof for hackathons and internships, checked for Nepali students. Deadlines in Nepal time.">
 <meta name="twitter:image" content="https://avsar-a92g.onrender.com/og-image.png">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#0a0f24">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
@@ -37,63 +37,228 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand"><img class="logo-img" src="/logo.svg" alt="DeadlineDai logo" width="40" height="40"><h1>DeadlineDai</h1></div>
-      <p class="clock" id="nptClock" aria-label="Current Nepal time"></p>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="DeadlineDai home">
+      <span class="logo-tile"><img src="/logo.svg" alt="" width="34" height="34"></span>
+      <span class="wordmark">Deadline<span>Dai</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#opportunities">Opportunities</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <p class="clock-pill" id="nptClock" aria-label="Current Nepal time">Nepal time</p>
+      <a class="btn btn-orange btn-sm" href="#alerts">Get alerts</a>
     </div>
-    <h2 class="headline">Can you apply from Nepal?<br>And can you <em>actually get paid?</em></h2>
-    <p class="sub">Hackathons, internships, open-source programs and bug bounties, each card starting with a verdict instead of a sales pitch: <strong>you can apply</strong>, <strong>skip this one</strong>, or <strong>not confirmed yet</strong>. Under it, how the money would reach Nepal and what I checked to say so. Deadlines in Nepal time, because "11:59 PM EST" has cost people submissions.</p>
-    <p class="tag">Deadline Dai le samjhaunchha. Built by a Nepali student who got tired of converting EST at midnight.</p>
-    <p class="fineprint">Verdicts are for a typical undergrad who is not in final year. Final-year students, read the proof line. Some red cards are green for you.</p>
-    <div class="searchbar">
-      <input id="search" type="search" placeholder="Search — try “devops”, “gsoc”, “docker”…" aria-label="Search opportunities">
-      <label class="check"><input type="checkbox" id="openOnly"> Open only</label>
-    </div>
-    <nav id="filters" class="filters" aria-label="Category filters"></nav>
-    <nav id="verdictFilters" class="filters verdicts" aria-label="Verdict filters"></nav>
-    <section id="closingSoon" class="closing" aria-label="Closing soon in Nepal time"></section>
   </div>
 </header>
-<main class="wrap">
-  <p id="status" class="status">Waking the site up. Free hosting sleeps when nobody visits, so the first load can take up to a minute. The listings are coming, this part is my hosting being cheap, not your internet.</p>
-  <section id="grid" class="grid" aria-live="polite">
-      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w90"></div></div>
-      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div><div class="sk w60"></div><div class="sk w90"></div></div>
-      <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w85"></div><div class="sk w60"></div><div class="sk w90"></div></div>
-    </section>
-  <section class="alerts" id="alerts">
-    <h2>Deadline alerts, honestly</h2>
-    <p>Join the list and tell me your year and what you care about. Full truth: alerts are not sending yet. I have the list and a digest preview that matches listings to subscribers, but no mail provider wired up, and I won't pretend otherwise. First alerts go out once that is connected. Joining now means you are first in line, and it tells me people actually want this.</p>
-    <form id="alertForm" class="alertform">
-      <input id="alertEmail" type="email" required placeholder="your@email.com" aria-label="Email for deadline alerts">
-      <select id="alertYear" aria-label="Your year">
-        <option value="">Year?</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4 / final year</option><option>Recent graduate</option>
-      </select>
-      <select id="alertCat" aria-label="What you care about">
-        <option value="">Everything</option><option value="hackathon">Hackathons</option><option value="internship">Internships</option><option value="open-source">Open source</option><option value="bug-bounty">Bug bounties</option><option value="fellowship">Fellowships</option>
-      </select>
-      <button type="submit">Join the list</button>
-    </form>
-    <p id="alertMsg" class="alertmsg" role="status"></p>
-  </section>
-  <section class="note">
-    <h2>Why I made it Nepal-only</h2>
-    <ul>
-      <li>“11:59 PM EST” has cost people submissions. Here it just says the Nepal time, with days left.</li>
-      <li>PayPal cannot receive money in Nepal and crypto is banned here. If a bounty only pays that way, the card says so before you start, not after you win.</li>
-      <li>Final-year-only, 18+, full-time terms that clash with classes, KYC you'll need ID for. Marked on the card. I hit the final-year trap myself the day I built this.</li>
-      <li>Applied somewhere? Got selected, rejected, or actually paid? Report it on the card. "1 student got paid via SWIFT" is worth more than anything I can check by hand, and it is the one thing a copied list cannot copy.</li>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <p class="eyebrow eyebrow-light"><span id="heroCount">26</span> opportunities · checked for Nepal</p>
+    <h1 class="headline">Can you apply from Nepal?<br>And actually <span class="grad-text">get paid?</span></h1>
+    <p class="sub">Hackathons, internships, open-source programs and bug bounties, each card starting with a verdict instead of a sales pitch: <strong>you can apply</strong>, <strong>skip this one</strong>, or <strong>not confirmed yet</strong>. Under it, how the money would reach Nepal and what I checked to say so.</p>
+    <p class="tag">Deadline Dai le samjhaunchha. Built by a Nepali student who got tired of converting EST at midnight.</p>
+    <ul class="hero-points">
+      <li>✓ Verdict before you waste an evening</li>
+      <li>✓ Payout route to Nepal on every card</li>
+      <li>✓ Every deadline in Nepal time</li>
     </ul>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="search-card" aria-label="Search and filter opportunities">
+    <div class="segmented" id="verdictFilters" role="group" aria-label="Verdict filters"></div>
+    <div class="search-row">
+      <label class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search — try “devops”, “gsoc”, “docker”…" aria-label="Search opportunities">
+      </label>
+      <button class="btn btn-orange search-btn" id="searchBtn" type="button">Search</button>
+    </div>
+    <div class="filter-row">
+      <nav id="filters" class="cat-tabs" aria-label="Category filters"></nav>
+      <div class="filter-tools">
+        <label class="check-pill"><input type="checkbox" id="openOnly"> Open only</label>
+        <label class="sort-pill">
+          <span>Sort</span>
+          <select id="sortSelect" aria-label="Sort listings">
+            <option value="deadline">Nearest deadline</option>
+            <option value="newest">Newest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="fineprint">Verdicts are for a typical undergrad who is not in final year. Final-year students, read the proof line — some red cards are green for you.</p>
+  </section>
+</div>
+
+<main>
+  <section class="section closing-section" id="closingSection" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Closing soon</p>
+      <h2 class="section-title">Deadlines Dai is worried about</h2>
+      <p class="section-sub">Next 14 days, Nepal time. No EST math, no midnight surprises.</p>
+      <div id="closingSoon" class="deal-grid" aria-label="Closing soon in Nepal time"></div>
+    </div>
+  </section>
+
+  <section class="section" id="opportunities">
+    <div class="wrap">
+      <p class="eyebrow">All listings</p>
+      <h2 class="section-title">Opportunities, checked one by one</h2>
+      <p id="status" class="status">Waking the site up. Free hosting sleeps when nobody visits, so the first load can take up to a minute. The listings are coming — this part is my hosting being cheap, not your internet.</p>
+      <div id="grid" class="grid" aria-live="polite">
+        <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+        <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+        <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w85"></div><div class="sk w60"></div><div class="sk w90"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="section-title">What Dai actually does</h2>
+      <div class="steps">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Dai checks eligibility</h3>
+          <p>Final-year only? 18+? Full-time terms that clash with classes? I hit the final-year trap myself the day I built this, so it is marked on the card, not buried in a PDF.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Dai checks the payout route</h3>
+          <p>PayPal cannot receive money in Nepal and crypto is banned here. If a bounty only pays that way, the card says so before you start, not after you win.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Dai reminds you in Nepal time</h3>
+          <p>“11:59 PM EST” has cost people submissions. Here it just says the Nepal time, with days left, so the only conversion left is effort.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Why Nepal-only</p>
+      <h2 class="section-title">A list anyone can copy. This part, they can't.</h2>
+      <div class="features">
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">✓</span>
+          <h3>Verdict, not vibes</h3>
+          <p>Can apply, skip, or not confirmed — with the proof line underneath saying what I checked and when.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">रू</span>
+          <h3>Money route home</h3>
+          <p>SWIFT, bank transfer, or a dead end. The route to Nepal is on the card before you invest a weekend.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">◷</span>
+          <h3>Reports from real students</h3>
+          <p>“1 student got paid via SWIFT” beats anything I can check by hand. Report your result on any card, anonymously.</p>
+        </article>
+      </div>
+
+      <div class="duo">
+        <article class="panel" id="reportsPanel">
+          <p class="eyebrow">Student reports</p>
+          <h3>Applied somewhere? Say so.</h3>
+          <p>Got selected, rejected, or actually paid? Use the “I applied / got a result” button on any listing card. Counts are anonymous and self-reported, and they start honestly empty — no fake numbers to look busy.</p>
+          <a class="btn btn-outline" href="#opportunities">Report on a card</a>
+        </article>
+
+        <article class="panel alerts" id="alerts">
+          <p class="eyebrow">Deadline alerts</p>
+          <h3>Alerts, honestly</h3>
+          <p>Join the list with your year and interests. Full truth: alerts are not sending yet — the list and matching digest exist, the mail provider doesn't, and I won't pretend otherwise. Joining now puts you first in line.</p>
+          <form id="alertForm" class="alertform">
+            <input id="alertEmail" type="email" required placeholder="your@email.com" aria-label="Email for deadline alerts">
+            <select id="alertYear" aria-label="Your year">
+              <option value="">Year?</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4 / final year</option><option>Recent graduate</option>
+            </select>
+            <select id="alertCat" aria-label="What you care about">
+              <option value="">Everything</option><option value="hackathon">Hackathons</option><option value="internship">Internships</option><option value="open-source">Open source</option><option value="bug-bounty">Bug bounties</option><option value="fellowship">Fellowships</option>
+            </select>
+            <button class="btn btn-orange" type="submit">Join the list</button>
+          </form>
+          <p id="alertMsg" class="alertmsg" role="status"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="wrap faq-wrap">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="section-title">Questions Dai gets asked</h2>
+      <div class="faq-card">
+        <details class="faq-item">
+          <summary>What do the verdicts mean?<span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p><strong>✓ You can apply</strong> — checked for a typical non-final-year undergrad in Nepal. <strong>✕ Skip this one</strong> — a hard blocker like final-year-only or a payout route that cannot reach Nepal. <strong>? Not confirmed</strong> — I could not verify eligibility or payout yet, so I say that instead of guessing.</p>
+        </details>
+        <details class="faq-item">
+          <summary>I'm in final year. Are the red cards for me?<span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p>Some are. Verdicts assume you are not in final year, so several red cards are red precisely because they want final-year students or fresh graduates. Read the proof line on the card before you skip it.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I get paid through PayPal or crypto?<span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p>PayPal cannot receive money in Nepal, and crypto is banned here. Where a program pays by SWIFT or bank transfer, the card says so. Where payout is unconfirmed, the card says that too — check before you start, not after you win.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Should I ever pay a fee to apply?<span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p>No. Never pay a fee to apply. Ever. If a listing here ever asks for one, treat it as a scam and tell me so I can pull the card.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are the deadline alerts actually sending?<span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p>Not yet. The signup list and the matching logic exist; the mail provider is not wired up. Joining now means you are first in line when it is, and it tells me people actually want this.</p>
+        </details>
+      </div>
+    </div>
   </section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <p>Made by Nishant Pandey, Year 2 Computer Systems Engineering, ISMT College. Listings checked by hand, each card dated. I'm one student, so check the official listing before you apply, and if I got something wrong, that's on me to fix. Never pay a fee to apply. Ever.</p>
-    <p class="fineprint">This started as Avsar, a working name I dropped on 21 Dec 2026 because half the internet already uses it. DeadlineDai is the name that stuck. Same site, same listings, a dai who reminds you.</p>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="DeadlineDai home">
+        <span class="logo-tile"><img src="/logo.svg" alt="" width="34" height="34"></span>
+        <span class="wordmark">Deadline<span>Dai</span></span>
+      </a>
+      <p>Deadline Dai le samjhaunchha. Opportunities checked for Nepali students — verdict, payout route, proof, deadlines in Nepal time.</p>
+    </div>
+    <nav class="footer-col" aria-label="Explore">
+      <h3>Explore</h3>
+      <a href="#opportunities">Opportunities</a>
+      <a href="#how">How it works</a>
+      <a href="#alerts">Deadline alerts</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <nav class="footer-col" aria-label="Categories">
+      <h3>Categories</h3>
+      <a href="#opportunities">Hackathons</a>
+      <a href="#opportunities">Internships</a>
+      <a href="#opportunities">Open source</a>
+      <a href="#opportunities">Bug bounties</a>
+      <a href="#opportunities">Fellowships</a>
+    </nav>
+    <div class="footer-col">
+      <h3>Honest fine print</h3>
+      <p>Made by Nishant Pandey, Year 2 Computer Systems Engineering, ISMT College. Listings checked by hand, each card dated. I'm one student — check the official listing before you apply. Never pay a fee to apply.</p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>This started as Avsar, a working name I dropped on 21 Dec 2026 because half the internet already uses it. DeadlineDai is the name that stuck. Same site, same listings, a dai who reminds you.</p>
   </div>
 </footer>
+
 <script src="/app.js"></script>
 </body>
 </html>
