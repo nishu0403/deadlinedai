@@ -90,8 +90,20 @@ function createApp(db, opts = {}) {
       if (!VERDICTS.includes(verdict)) return res.status(400).json({ error: `verdict must be one of: ${VERDICTS.join(', ')}` });
       where.push('verdict = ?'); params.push(verdict);
     }
-    if (cost) { where.push('cost = ?'); params.push(cost); }
-    if (location_type) { where.push('location_type = ?'); params.push(location_type); }
+    if (cost) {
+      if (!['free','paid','unknown'].includes(cost)) return res.status(400).json({ error: 'cost must be free, paid or unknown' });
+      where.push('cost = ?'); params.push(cost);
+    }
+    if (location_type) {
+      if (!['remote','onsite','hybrid'].includes(location_type)) return res.status(400).json({ error: 'location_type must be remote, onsite or hybrid' });
+      where.push('location_type = ?'); params.push(location_type);
+    }
+    if (sort !== undefined && !['deadline','newest','title'].includes(sort)) {
+      return res.status(400).json({ error: 'sort must be deadline, newest or title' });
+    }
+    if (req.query.open_only !== undefined && !['true','false'].includes(req.query.open_only)) {
+      return res.status(400).json({ error: 'open_only must be true or false' });
+    }
     if (q) {
       where.push("(title LIKE ? ESCAPE '\\' OR organization LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')");
       const like = `%${String(q).replace(/[\\%_]/g, '\\$&')}%`; params.push(like, like, like, like);

@@ -278,3 +278,12 @@ describe('expired listings', () => {
     expect(res.body.opportunities[0].days_left).toBeNull();
   });
 });
+
+describe('query validation', () => {
+  test('invalid cost/location_type/sort/open_only are 400, not silent empty lists', async () => {
+    for (const qs of ['cost=cheap','location_type=moon','sort=random','open_only=yes']) {
+      expect((await request(app).get(`/api/opportunities?${qs}`)).status).toBe(400);
+    }
+    expect((await request(app).get('/api/opportunities?cost=free&sort=title&open_only=false')).status).toBe(200);
+  });
+});
