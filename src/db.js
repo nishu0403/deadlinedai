@@ -12,6 +12,9 @@ function openDb(dbPath) {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   }
   const db = new DatabaseSync(dbPath || ':memory:');
+  // SQLite ships with FK enforcement off; without this the reports
+  // ON DELETE CASCADE silently does nothing and orphans accumulate.
+  db.exec('PRAGMA foreign_keys = ON');
   db.exec(`
     CREATE TABLE IF NOT EXISTS opportunities (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

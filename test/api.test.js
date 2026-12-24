@@ -249,3 +249,16 @@ describe('v2 alerts', () => {
     expect((await request(app).get('/api/admin/digest?days=0').set('Authorization', 'Bearer test-token')).status).toBe(400);
   });
 });
+
+describe('db integrity', () => {
+  test('deleting an opportunity cascades to its student reports', async () => {
+    const db = openDb(':memory:'); seedDb(db);
+    const a = createApp(db, { adminToken: 'test-token' });
+    const list = await request(a).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    await request(a).post(`/api/listings/${id}/reports`).send({ outcome: 'applied' });
+    expect(db.prepare('SELECT COUNT(*) AS c FROM reports').get().c).toBe(1);
+    await request(a).delete(`/api/opportunities/${id}`).set('Authorization', 'Bearer test-token');
+    expect(db.prepare('SELECT COUNT(*) AS c FROM reports').get().c).toBe(0);
+  });
+});
