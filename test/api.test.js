@@ -350,3 +350,23 @@ describe('cache headers', () => {
     expect((await request(app).get('/styles.css')).headers['cache-control']).toContain('max-age=3600');
   });
 });
+
+describe('deepseek review fixes', () => {
+  test('PUT cannot move deadline before existing opens_at', async () => {
+    const created = await request(app).post('/api/opportunities').set('Authorization', 'Bearer test-token')
+      .send({ title: 'T', organization: 'O', category: 'hackathon', url: 'https://example.com', opens_at: '2027-06-01', deadline_at: '2027-07-01' });
+    const res = await request(app).put(`/api/opportunities/${created.body.id}`).set('Authorization', 'Bearer test-token').send({ deadline_at: '2027-05-01' });
+    expect(res.status).toBe(400);
+  });
+  test('PUT null text field is 400 not 500; array date rejected', async () => {
+    const list = await request(app).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    expect((await request(app).put(`/api/opportunities/${id}`).set('Authorization', 'Bearer test-token').send({ description: null })).status).toBe(400);
+    expect((await request(app).put(`/api/opportunities/${id}`).set('Authorization', 'Bearer test-token').send({ deadline_at: ['2027-01-01'] })).status).toBe(400);
+  });
+  test('date-only deadline stored normalized ISO', async () => {
+    const created = await request(app).post('/api/opportunities').set('Authorization', 'Bearer test-token')
+      .send({ title: 'T2', organization: 'O', category: 'hackathon', url: 'https://example.com', deadline_at: '2027-06-01' });
+    expect(created.body.deadline_at).toBe('2027-06-01T00:00:00.000Z');
+  });
+});

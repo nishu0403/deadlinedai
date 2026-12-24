@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
 const { rowToOpportunity, CATEGORIES, VERDICTS, REPORT_OUTCOMES } = require('./db');
+const { checkOffer } = require('./checker');
 
 const FIELDS = ['title','organization','category','description','url','source_url','location_type','location','cost','opens_at','deadline_at','eligibility_notes','nepal_notes','payout_notes','verified_at','verdict','payout_route','proof'];
 
@@ -23,14 +24,17 @@ function validate(body, partial) {
   }
   if (body.location_type !== undefined && !['remote','onsite','hybrid'].includes(body.location_type)) errors.push('location_type must be remote, onsite or hybrid');
   if (body.cost !== undefined && !['free','paid','unknown'].includes(body.cost)) errors.push('cost must be free, paid or unknown');
+  for (const f of ['description','location','eligibility_notes','nepal_notes','payout_notes','payout_route','proof']) {
+    if (body[f] !== undefined && typeof body[f] !== 'string') errors.push(`${f} must be a string`);
+  }
   for (const f of ['opens_at','deadline_at']) {
-    if (body[f] != null && Number.isNaN(Date.parse(body[f]))) errors.push(`${f} must be an ISO 8601 date/time or null`);
+    if (body[f] != null && (typeof body[f] !== 'string' || Number.isNaN(Date.parse(body[f])))) errors.push(`${f} must be an ISO 8601 date/time or null`);
   }
   if (body.source_url !== undefined && body.source_url !== '') {
     try { const u = new URL(body.source_url); if (!['http:','https:'].includes(u.protocol)) throw new Error(); }
     catch { errors.push('source_url must be a valid http(s) URL'); }
   }
-  if (body.verified_at != null && body.verified_at !== '' && Number.isNaN(Date.parse(body.verified_at))) {
+  if (body.verified_at != null && body.verified_at !== '' && (typeof body.verified_at !== 'string' || Number.isNaN(Date.parse(body.verified_at)))) {
     errors.push('verified_at must be an ISO 8601 date/time or null');
   }
   if (body.opens_at && body.deadline_at && Date.parse(body.deadline_at) < Date.parse(body.opens_at)) {
@@ -48,6 +52,7 @@ function createApp(db, opts = {}) {
   const adminToken = opts.adminToken || process.env.ADMIN_TOKEN || '';
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1); // Render proxy: without this req.ip is the proxy for everyone
   app.use((req, res, next) => {
     res.set({
       'X-Content-Type-Options': 'nosniff',
@@ -112,6 +117,21 @@ function createApp(db, opts = {}) {
     }
   });
   app.get('/api/categories', (req, res) => res.json({ categories: CATEGORIES }));
+
+  // "Check before you pay" v0.1: deterministic red-flag rules over pasted
+  // consultancy/scholarship offer text (docs/checker-rules-draft.md).
+  // Nothing is stored — students paste private chats, so the text is
+  // checked in memory and discarded. Verdict is never "safe".
+  app.post('/api/check-offer', (req, res) => {
+    const text = (req.body || {}).text;
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ error: 'text is required: paste the offer you were sent' });
+    }
+    if (text.length > 10000) {
+      return res.status(400).json({ error: 'text must be at most 10000 characters' });
+    }
+    res.json(checkOffer(text));
+  });
 
   app.get('/api/opportunities', (req, res) => {
     const { category, q, cost, location_type, sort, verdict } = req.query;
@@ -196,6 +216,7 @@ function createApp(db, opts = {}) {
     const hits = (subscribeHits.get(req.ip) || []).filter(t => nowMs - t < 3600000);
     if (hits.length >= 10) return res.status(429).json({ error: 'Too many subscribe attempts; try again later' });
     hits.push(nowMs); subscribeHits.set(req.ip, hits);
+    if (subscribeHits.size > 10000) for (const [k, v] of subscribeHits) if (nowMs - v[v.length-1] >= 3600000) subscribeHits.delete(k);
     const email = String((req.body || {}).email || '').trim().toLowerCase();
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'A valid email address is required' });
@@ -242,6 +263,7 @@ function createApp(db, opts = {}) {
     const year = String(b.year || '').trim().slice(0, 40);
     if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|np|xyz|top|link)\b/i.test(note)) return res.status(400).json({ error: 'Links are not allowed in report notes' });
     hits.push(nowMs); reportHits.set(req.ip, hits);
+    if (reportHits.size > 10000) for (const [k, v] of reportHits) if (nowMs - v[v.length-1] >= 3600000) reportHits.delete(k);
     const info = db.prepare('INSERT INTO reports (opportunity_id, outcome, payout_method, note, year) VALUES (?, ?, ?, ?, ?)')
       .run(opp.id, b.outcome, payoutMethod, note, year);
     const counts = withReportCounts([{ id: opp.id }])[0].report_counts;
@@ -294,7 +316,8 @@ function createApp(db, opts = {}) {
     const errors = validate(req.body || {}, false);
     if (errors.length) return res.status(400).json({ errors });
     const b = req.body;
-    const values = FIELDS.map(f => b[f] ?? (f === 'source_url' ? b.url : f === 'location_type' ? 'remote' : f === 'cost' ? 'free' : f.endsWith('_at') ? null : f === 'verdict' ? 'not_confirmed' : ''));
+    const norm = (f, v) => (f.endsWith('_at') && v) ? new Date(v).toISOString() : v;
+    const values = FIELDS.map(f => norm(f, b[f]) ?? (f === 'source_url' ? b.url : f === 'location_type' ? 'remote' : f === 'cost' ? 'free' : f.endsWith('_at') ? null : f === 'verdict' ? 'not_confirmed' : ''));
     const info = db.prepare(`INSERT INTO opportunities (${FIELDS.join(',')}, tags, uncertain) VALUES (${FIELDS.map(() => '?').join(',')}, ?, ?)`)
       .run(...values, JSON.stringify(b.tags || []), b.uncertain ? 1 : 0);
     const row = db.prepare('SELECT * FROM opportunities WHERE id = ?').get(Number(info.lastInsertRowid));
@@ -304,10 +327,11 @@ function createApp(db, opts = {}) {
   app.put('/api/opportunities/:id', requireAdmin, (req, res) => {
     const existing = db.prepare('SELECT * FROM opportunities WHERE id = ?').get(req.params.id);
     if (!existing) return res.status(404).json({ error: 'Opportunity not found' });
-    const errors = validate(req.body || {}, true);
+    const merged = {}; for (const f of FIELDS) merged[f] = existing[f];
+    const errors = validate({ ...merged, ...(req.body || {}) }, true);
     if (errors.length) return res.status(400).json({ errors });
     const sets = [], params = [];
-    for (const f of FIELDS) if (req.body[f] !== undefined) { sets.push(`${f} = ?`); params.push(req.body[f]); }
+    for (const f of FIELDS) if (req.body[f] !== undefined) { sets.push(`${f} = ?`); params.push(f.endsWith('_at') && req.body[f] ? new Date(req.body[f]).toISOString() : req.body[f]); }
     if (req.body.tags !== undefined) { sets.push('tags = ?'); params.push(JSON.stringify(req.body.tags)); }
     if (req.body.uncertain !== undefined) { sets.push('uncertain = ?'); params.push(req.body.uncertain ? 1 : 0); }
     if (!sets.length) return res.status(400).json({ error: 'No updatable fields provided' });
