@@ -342,3 +342,11 @@ describe('pagination', () => {
     expect((await request(app).get('/api/opportunities?offset=-1')).status).toBe(400);
   });
 });
+
+describe('cache headers', () => {
+  test('API is no-store, HTML revalidates, assets cache briefly', async () => {
+    expect((await request(app).get('/api/health')).headers['cache-control']).toBe('no-store');
+    expect((await request(app).get('/')).headers['cache-control']).toBe('no-cache');
+    expect((await request(app).get('/styles.css')).headers['cache-control']).toContain('max-age=3600');
+  });
+});

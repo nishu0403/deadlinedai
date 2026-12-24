@@ -58,7 +58,15 @@ function createApp(db, opts = {}) {
     next();
   });
   app.use(express.json({ limit: '100kb' }));
-  app.use(express.static(path.join(__dirname, '..', 'public')));
+  // API answers must never be cached (deadlines move); static assets get
+  // an hour - filenames are not hashed, so longer would strand old CSS/JS.
+  app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  app.use(express.static(path.join(__dirname, '..', 'public'), {
+    maxAge: '1h',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    },
+  }));
 
   const requireAdmin = (req, res, next) => {
     if (!adminToken) return res.status(503).json({ error: 'Admin writes disabled: ADMIN_TOKEN is not configured' });
