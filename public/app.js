@@ -230,3 +230,42 @@ document.getElementById('alertForm').addEventListener('submit', async (e) => {
     msg.textContent = 'Could not join: ' + err.message;
   }
 });
+
+// "Check before you pay": paste an offer, get red flags back.
+// The server checks the text in memory and stores nothing.
+const CHECKER_VERDICT = {
+  STOP: '✕ STOP — do not pay yet',
+  CAUTION: '⚠ CAUTION — ask before paying',
+  UNKNOWN: '? UNKNOWN — not enough in this text to judge',
+};
+document.getElementById('checkerExample').addEventListener('click', () => {
+  document.getElementById('checkerText').value =
+    'Guaranteed visa for Australia, scholarship confirmed. Pay in cash only to our office, only 2 seats left, offer expires today. Don’t tell anyone, keep this offer private.';
+  document.getElementById('checkerText').focus();
+});
+document.getElementById('checkerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const out = document.getElementById('checkerResult');
+  const text = document.getElementById('checkerText').value.trim();
+  out.innerHTML = '<p class="checker-note">Dai is reading it…</p>';
+  try {
+    const res = await fetch('/api/check-offer', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'check failed');
+    const flags = (data.flags || []).map(f => `
+      <article class="flag flag-${esc(f.severity.toLowerCase())}">
+        <p class="flag-head"><span class="flag-sev">${esc(f.severity)}</span>${f.matched ? ` <span class="flag-match">“${esc(f.matched)}”</span>` : ''}</p>
+        <p>${esc(f.message)}</p>
+        <p class="flag-check"><strong>Ask / check:</strong> ${esc(f.check)}</p>
+      </article>`).join('');
+    out.innerHTML = `
+      <p class="checker-verdict verdict-${esc(data.verdict.toLowerCase())}">${esc(CHECKER_VERDICT[data.verdict] || data.verdict)}</p>
+      ${flags || '<p class="checker-note">No red-flag phrases in this text. That is not a green light — Dai still cannot verify their registration, the institute, or the scholarship from a pitch alone.</p>'}
+      <p class="checker-note">${esc(data.note)}</p>`;
+  } catch (err) {
+    out.innerHTML = `<p class="checker-note">Could not check it: ${esc(err.message)}. If the free server was asleep, give it a minute and try again.</p>`;
+  }
+});

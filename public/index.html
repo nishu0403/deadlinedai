@@ -48,6 +48,7 @@
     </a>
     <nav class="main-nav" aria-label="Main">
       <a href="#opportunities">Opportunities</a>
+      <a href="#checker">Check an offer</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -120,6 +121,23 @@
         <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w70"></div><div class="sk w60"></div><div class="sk w90"></div></div>
         <div class="card skeleton" aria-hidden="true"><div class="sk w40"></div><div class="sk w85"></div><div class="sk w60"></div><div class="sk w90"></div></div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="checker">
+    <div class="wrap">
+      <p class="eyebrow">Check before you pay</p>
+      <h2 class="section-title">A consultancy sent you an offer? Paste it here first.</h2>
+      <p class="section-sub">Dai reads the pitch for red-flag phrases — guaranteed visas, cash-only fees, “don’t tell anyone” — and tells you what to ask before any money moves. The text is checked in memory and not stored. This reads words only: it cannot verify a consultancy’s MoEST renewal or a scholarship’s current rules, so a quiet result is <strong>unknown</strong>, never “safe”.</p>
+      <form id="checkerForm" class="checker-card">
+        <label for="checkerText">The offer, exactly as they sent it</label>
+        <textarea id="checkerText" rows="7" maxlength="10000" required placeholder="e.g. Guaranteed visa for Australia. Pay in cash only, only 2 seats left, don’t tell anyone…"></textarea>
+        <div class="checker-actions">
+          <button class="btn btn-orange" type="submit">Check this offer</button>
+          <button class="btn btn-outline" id="checkerExample" type="button">Try a sample pitch</button>
+        </div>
+        <div id="checkerResult" class="checker-result" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 

@@ -238,6 +238,32 @@ details p{margin:8px 0} details strong{color:var(--ink)}
 .sk.w40{width:40%}.sk.w60{width:60%}.sk.w70{width:70%}.sk.w80{width:80%}.sk.w85{width:85%}.sk.w90{width:90%}
 @keyframes sk{to{background-position:-200% 0}}
 
+/* ---------- check before you pay ---------- */
+.checker-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);
+  padding:28px;margin-top:30px}
+.checker-card label{display:block;font-weight:800;color:var(--navy-800);margin-bottom:10px}
+.checker-card textarea{width:100%;border:1.5px solid var(--line-dark);border-radius:14px;padding:15px 16px;
+  font-family:var(--sans);font-size:15.5px;line-height:1.6;color:var(--ink);resize:vertical;outline:none}
+.checker-card textarea:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,107,53,.14)}
+.checker-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.checker-result{margin-top:6px}
+.checker-result:empty{display:none}
+.checker-verdict{display:inline-block;font-weight:800;font-size:16px;padding:10px 18px;border-radius:999px;margin:20px 0 14px}
+.checker-verdict.verdict-stop{background:var(--no-bg);color:var(--no)}
+.checker-verdict.verdict-caution{background:var(--maybe-bg);color:var(--maybe)}
+.checker-verdict.verdict-unknown{background:var(--bg);color:var(--muted)}
+.flag{border:1px solid var(--line);border-left:5px solid var(--line-dark);border-radius:14px;
+  padding:16px 18px;margin-bottom:12px;background:#fff}
+.flag-stop{border-left-color:var(--no)} .flag-caution{border-left-color:var(--maybe)} .flag-unknown{border-left-color:var(--faint)}
+.flag p{margin:0 0 8px;color:#3c4560;line-height:1.62}
+.flag p:last-child{margin-bottom:0}
+.flag-head{font-weight:700}
+.flag-sev{font-size:12px;font-weight:800;letter-spacing:.06em}
+.flag-stop .flag-sev{color:var(--no)} .flag-caution .flag-sev{color:var(--maybe)} .flag-unknown .flag-sev{color:var(--muted)}
+.flag-match{color:var(--navy-800)}
+.flag-check{font-size:14px}
+.checker-note{color:var(--muted);font-size:14px;line-height:1.65;margin:14px 0 0}
+
 /* ---------- responsive ---------- */
 @media(max-width:1020px){
   .deal-grid{grid-template-columns:repeat(2,1fr)}
