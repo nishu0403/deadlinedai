@@ -326,3 +326,17 @@ describe('subscribe hygiene', () => {
     expect(res.body.categories).toEqual(['hackathon', 'internship']);
   });
 });
+
+describe('pagination', () => {
+  test('limit/offset page through results, total stays honest', async () => {
+    const page1 = await request(app).get('/api/opportunities?limit=5&offset=0');
+    expect(page1.body).toMatchObject({ count: 5, total: 26, limit: 5, offset: 0 });
+    const page2 = await request(app).get('/api/opportunities?limit=5&offset=5');
+    expect(page2.body.opportunities[0].id).not.toBe(page1.body.opportunities[0].id);
+    const all = await request(app).get('/api/opportunities');
+    expect(all.body).toMatchObject({ count: 26, total: 26, limit: null, offset: 0 });
+    expect((await request(app).get('/api/opportunities?limit=0')).status).toBe(400);
+    expect((await request(app).get('/api/opportunities?limit=999')).status).toBe(400);
+    expect((await request(app).get('/api/opportunities?offset=-1')).status).toBe(400);
+  });
+});

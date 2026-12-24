@@ -125,12 +125,25 @@ function createApp(db, opts = {}) {
       where.push('(deadline_at IS NULL OR deadline_at >= ?)');
       params.push(new Date().toISOString());
     }
+    // Optional pagination for API consumers; default stays 'everything'
+    // so the current frontend and Chowkidar checks are unaffected.
+    const limit = req.query.limit === undefined ? null : Number(req.query.limit);
+    const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 200)) {
+      return res.status(400).json({ error: 'limit must be an integer between 1 and 200' });
+    }
+    if (!Number.isInteger(offset) || offset < 0) {
+      return res.status(400).json({ error: 'offset must be a non-negative integer' });
+    }
     let order = 'CASE WHEN deadline_at IS NULL THEN 1 ELSE 0 END, deadline_at ASC, id ASC';
     if (sort === 'newest') order = 'created_at DESC, id DESC';
     if (sort === 'title') order = 'title COLLATE NOCASE ASC';
-    const sql = `SELECT * FROM opportunities ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order}`;
-    const rows = db.prepare(sql).all(...params);
-    res.json({ count: rows.length, opportunities: withReportCounts(rows.map(rowToOpportunity)) });
+    const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
+    const total = db.prepare(`SELECT COUNT(*) AS c FROM opportunities ${whereSql}`).get(...params).c;
+    const pageSql = limit === null ? '' : ' LIMIT ? OFFSET ?';
+    const rows = db.prepare(`SELECT * FROM opportunities ${whereSql} ORDER BY ${order}${pageSql}`)
+      .all(...params, ...(limit === null ? [] : [limit, offset]));
+    res.json({ count: rows.length, total, limit, offset, opportunities: withReportCounts(rows.map(rowToOpportunity)) });
   });
 
   // Deadline-reminder foundation: opportunities closing within N days (default 30),
