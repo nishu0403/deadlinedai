@@ -163,7 +163,7 @@ function createApp(db, opts = {}) {
     if (hits.length >= 10) return res.status(429).json({ error: 'Too many subscribe attempts; try again later' });
     hits.push(nowMs); subscribeHits.set(req.ip, hits);
     const email = String((req.body || {}).email || '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'A valid email address is required' });
     }
     let categories = (req.body || {}).categories;
@@ -171,6 +171,7 @@ function createApp(db, opts = {}) {
     if (!Array.isArray(categories) || categories.some(c => !CATEGORIES.includes(c))) {
       return res.status(400).json({ error: `categories must be an array drawn from: ${CATEGORIES.join(', ')}` });
     }
+    categories = [...new Set(categories)];
     const year = String((req.body || {}).year || '').trim().slice(0, 40);
     const existing = db.prepare('SELECT id FROM subscribers WHERE email = ?').get(email);
     if (existing) {

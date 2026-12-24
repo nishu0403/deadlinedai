@@ -317,3 +317,12 @@ describe('report note hygiene', () => {
     expect(res.body.reports[0].payout_method).toBe('');
   });
 });
+
+describe('subscribe hygiene', () => {
+  test('over-long email rejected, duplicate categories deduped', async () => {
+    expect((await request(app).post('/api/subscribe').send({ email: 'a'.repeat(250) + '@example.com' })).status).toBe(400);
+    const res = await request(app).post('/api/subscribe').send({ email: 'dup@example.com', categories: ['hackathon', 'hackathon', 'internship'] });
+    expect(res.status).toBe(201);
+    expect(res.body.categories).toEqual(['hackathon', 'internship']);
+  });
+});
