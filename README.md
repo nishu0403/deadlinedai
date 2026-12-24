@@ -10,7 +10,7 @@ DeadlineDai is my attempt to check those traps before a student spends weeks on 
 
 Right now it's 26 listings, checked by hand on 21 Dec 2026. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
-![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-30%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-55%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## What it does
 
@@ -19,6 +19,8 @@ Hackathons, internships, open-source programs, bug bounties and fellowships, fil
 Every card now starts with a verdict. **You can apply from Nepal**, **skip this one**, or **not confirmed yet**, written for a typical undergrad who is not in final year. Under it: how the money would reach Nepal, and a proof line saying what I actually checked. Of the 26 listings, 12 are a yes, 5 are a no, and 9 are not confirmed. That last number is the honest one. I would rather show nine question marks than nine fake yeses.
 
 Students can also report back on a card: applied, selected, rejected, got paid and how. Anonymous, one tap. "1 student got paid via SWIFT" is worth more than anything I can check by hand, and it is the one thing a copied list cannot copy. Counts are self-reported and labelled that way. Nobody has reported yet, so the cards say that too.
+
+On 24 Dec 2026 I added the part I actually wanted from day one: **check before you pay**. A consultancy sends you an offer on WhatsApp, you paste it into the box on the homepage, and it flags the phrases that should stop you. "Guaranteed visa." "Pay in cash only." "Only 2 seats left, don't tell anyone." The verdict is STOP, CAUTION, or UNKNOWN. Never "safe", because a sales pitch with no red-flag phrases proves nothing about the offer behind it. It only reads the text you paste, nothing is stored, and it cannot check whether a consultancy is registered with MoEST or an institute is really accredited. Those checks stay UNKNOWN until I can point at an official source. I'd rather it say "I don't know, check this yourself" than give a green light it hasn't earned.
 
 My brother read the first version and told me the truth: a hand-made list is easy to copy and easy to abandon, Nepal time is a feature not a product, and I am the whole system. He is right on all three. Verdicts with proof and student reports are my answer to the first two. The third one, what happens during my exams, I have not solved. Two helpers from other colleges checking listings is the plan, and it needs actual humans to say yes.
 
@@ -30,12 +32,13 @@ Plain HTML/CSS/JS, no React yet. I am still learning React properly and I didn't
 
 SQLite through Node's built-in `node:sqlite`. One runtime dependency, Express. Installs stay fast, the Docker image stays small, and I can explain every part of it in an interview. The cost: on Render's free tier the database is ephemeral, so it re-seeds on restart and signups and student reports don't survive a restart. That one hurts more now that reports matter. A persistent volume or a hosted Postgres is the fix, and it moves up the list.
 
-The name. This started as "Avsar" on 21 Dec 2026, a working name I dropped the same day. It means opportunity, and it is crowded: an Indian internship platform uses it, Awasar is a Nepali jobs portal, and searching it would never find me. My brother's critique pushed the same way. A list is copyable, a dai who checks eligibility and reminds you before the deadline is harder to copy. So: DeadlineDai. The repo and URL still say avsar for now, because renaming those breaks links, and I would rather rename them once, properly, with redirects thought through.
+The name. This started as "Avsar" on 21 Dec 2026, a working name I dropped the same day. It means opportunity, and it is crowded: an Indian internship platform uses it, Awasar is a Nepali jobs portal, and searching it would never find me. My brother's critique pushed the same way. A list is copyable, a dai who checks eligibility and reminds you before the deadline is harder to copy. So: DeadlineDai. The repo and the live URL carry the new name now. The old avsar service still runs as a backup, because deleting things that work is how you lose the only copy.
 
 ## What's honestly not done
 
 - Reminder emails. The signup form is on the page now, with year and interests, and the copy says plainly that alerts are not sending yet. There is a digest preview endpoint that matches closing listings to subscribers, but no mail provider connected. Joining today gets you first in line, not an email tomorrow.
 - Accounts, saved listings, application tracking. Planned, not built.
+- Real registry checks in the offer checker. It reads pasted text only. MoEST registration, institute accreditation and current scholarship eligibility are not verified by it, and the verdict says so instead of pretending.
 - Automatic re-checking. Listings go stale and I re-verify by hand. Dates on every card so you can judge for yourself.
 - A custom domain. Free subdomain until this earns one.
 
@@ -47,6 +50,8 @@ Never pay a fee to apply for an internship or hackathon. If a listing asks, it's
 public/          Static frontend (HTML/CSS/JS, no build step — React is phase 2)
 src/server.js    Entry point: opens DB, seeds if empty, starts Express
 src/app.js       Express app factory: REST API + static hosting + admin auth
+src/checker.js   "Check before you pay" red-flag rules over pasted offer text
+docs/            Checker rules draft the rules were built from
 src/db.js        SQLite schema (Node's built-in node:sqlite — zero native deps)
 src/seed.js      Idempotent seeding from data/seed.json
 data/seed.json   Curated listings with source URLs + verified dates
@@ -94,6 +99,7 @@ npm test
 | GET | `/api/admin/digest?days=7` | Bearer `ADMIN_TOKEN` | Deadline digest preview per subscriber. Preview only, nothing sends |
 | GET | `/api/opportunities/upcoming?days=30` | – | Deadlines within N days (1–365), soonest first, with `days_left` |
 | GET | `/api/opportunities/:id` | – | One opportunity |
+| POST | `/api/check-offer` | – | Check pasted consultancy/scholarship offer text (`text`, max 10,000 chars) for red-flag phrases. Nothing stored. Verdict STOP, CAUTION or UNKNOWN, never "safe" |
 | POST | `/api/subscribe` | – | Join the deadline-alert list (optional `categories`, `year`) — stored only, no mail sent yet |
 | GET | `/api/subscribers` | Bearer `ADMIN_TOKEN` | List reminder subscribers |
 | POST | `/api/opportunities` | Bearer `ADMIN_TOKEN` | Create |
