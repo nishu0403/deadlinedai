@@ -20,17 +20,17 @@ fetch('/api/health').catch(() => {});
 
 for (const c of CATS) {
   const b = document.createElement('button');
-  b.className = 'cat-tab' + (c === 'all' ? ' active' : '');
+  b.className = 'cat-tab' + (c === 'all' ? ' active' : ''); b.setAttribute('aria-pressed', c === 'all' ? 'true' : 'false');
   b.textContent = c.replace('-', ' ');
-  b.onclick = () => { activeCat = c; filtersEl.querySelectorAll('.cat-tab').forEach(x => x.classList.toggle('active', x === b)); load(); };
+  b.onclick = () => { activeCat = c; filtersEl.querySelectorAll('.cat-tab').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(); };
   filtersEl.appendChild(b);
 }
 for (const [value, label] of VERDICTS) {
   const b = document.createElement('button');
   b.className = 'seg-btn' + (value === 'all' ? ' active' : '');
-  b.dataset.verdict = value;
+  b.dataset.verdict = value; b.setAttribute('aria-pressed', value === 'all' ? 'true' : 'false');
   b.textContent = label;
-  b.onclick = () => { activeVerdict = value; verdictEl.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b)); load(); };
+  b.onclick = () => { activeVerdict = value; verdictEl.querySelectorAll('.seg-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(); };
   verdictEl.appendChild(b);
 }
 let timer;
