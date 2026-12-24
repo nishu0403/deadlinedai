@@ -26,7 +26,20 @@ function validate(body, partial) {
   for (const f of ['opens_at','deadline_at']) {
     if (body[f] != null && Number.isNaN(Date.parse(body[f]))) errors.push(`${f} must be an ISO 8601 date/time or null`);
   }
-  if (body.tags !== undefined && !Array.isArray(body.tags)) errors.push('tags must be an array of strings');
+  if (body.source_url !== undefined && body.source_url !== '') {
+    try { const u = new URL(body.source_url); if (!['http:','https:'].includes(u.protocol)) throw new Error(); }
+    catch { errors.push('source_url must be a valid http(s) URL'); }
+  }
+  if (body.verified_at != null && body.verified_at !== '' && Number.isNaN(Date.parse(body.verified_at))) {
+    errors.push('verified_at must be an ISO 8601 date/time or null');
+  }
+  if (body.opens_at && body.deadline_at && Date.parse(body.deadline_at) < Date.parse(body.opens_at)) {
+    errors.push('deadline_at must not be before opens_at');
+  }
+  if (body.tags !== undefined && (!Array.isArray(body.tags) || body.tags.length > 20 ||
+      body.tags.some(t => typeof t !== 'string' || !t.trim() || t.length > 40))) {
+    errors.push('tags must be an array of up to 20 short strings');
+  }
   if (body.verdict !== undefined && !VERDICTS.includes(body.verdict)) errors.push(`verdict must be one of: ${VERDICTS.join(', ')}`);
   return errors;
 }

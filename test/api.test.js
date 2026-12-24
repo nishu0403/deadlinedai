@@ -287,3 +287,15 @@ describe('query validation', () => {
     expect((await request(app).get('/api/opportunities?cost=free&sort=title&open_only=false')).status).toBe(200);
   });
 });
+
+describe('admin write validation hardening', () => {
+  const post = body => request(app).post('/api/opportunities').set('Authorization', 'Bearer test-token').send(body);
+  test('rejects bad source_url, verified_at, inverted dates, junk tags', async () => {
+    expect((await post({ ...valid, source_url: 'javascript:alert(1)' })).status).toBe(400);
+    expect((await post({ ...valid, verified_at: 'yesterday-ish' })).status).toBe(400);
+    expect((await post({ ...valid, opens_at: '2027-06-02T00:00:00Z' })).status).toBe(400);
+    expect((await post({ ...valid, tags: ['ok', 42] })).status).toBe(400);
+    expect((await post({ ...valid, tags: Array(21).fill('x') })).status).toBe(400);
+    expect((await post({ ...valid, tags: ['hackathon', 'nepal'] })).status).toBe(201);
+  });
+});
