@@ -84,8 +84,8 @@ function card(o) {
     .map(x => esc(x)).join(' &nbsp;·&nbsp; ')
     + (o.uncertain ? ' &nbsp;·&nbsp; <span class="warn">not fully verified</span>' : '');
   const detail = (label, text) => text ? `<p><strong>${label}:</strong> ${esc(text)}</p>` : '';
-  return `<article class="card">
-    <div class="card-top"><span class="verdict ${verdict}">${VERDICT_LABEL[verdict]}</span><span class="cat-chip">${esc(o.category.replace('-', ' '))}</span></div>
+  return `<article class="card${o.is_expired ? ' expired' : ''}">
+    <div class="card-top"><span class="verdict ${verdict}">${o.is_expired ? 'Closed — deadline passed' : VERDICT_LABEL[verdict]}</span><span class="cat-chip">${esc(o.category.replace('-', ' '))}</span></div>
     <h3>${esc(o.title)}</h3>
     <div class="meta-line">${meta}</div>
     <p class="desc">${esc(o.description)}</p>
@@ -115,7 +115,7 @@ function card(o) {
       </form>
     </details>
     <div class="cardfoot">
-      <a class="apply" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">Official listing →</a>
+      <a class="apply" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${o.is_expired ? 'Official listing (closed) →' : 'Official listing →'}</a>
       <span class="meta">Verified ${esc(o.verified_at || 'not recorded')} · <a href="${esc(o.source_url || o.url)}" target="_blank" rel="noopener noreferrer">source</a></span>
     </div>
   </article>`;
