@@ -262,3 +262,19 @@ describe('db integrity', () => {
     expect(db.prepare('SELECT COUNT(*) AS c FROM reports').get().c).toBe(0);
   });
 });
+
+describe('expired listings', () => {
+  test('past deadline is flagged is_expired with negative days_left', async () => {
+    const created = await request(app).post('/api/opportunities').set('Authorization', 'Bearer test-token')
+      .send({ ...valid, title: 'Already Closed', deadline_at: '2020-01-01T00:00:00.000Z' });
+    expect(created.body.is_expired).toBe(true);
+    expect(created.body.days_left).toBeLessThan(0);
+    const open = await request(app).get('/api/opportunities?open_only=true');
+    expect(open.body.opportunities.some(o => o.title === 'Already Closed')).toBe(false);
+  });
+  test('no-deadline listing is not expired and days_left is null', async () => {
+    const res = await request(app).get('/api/opportunities?q=Bugcrowd');
+    expect(res.body.opportunities[0].is_expired).toBe(false);
+    expect(res.body.opportunities[0].days_left).toBeNull();
+  });
+});

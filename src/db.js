@@ -71,11 +71,18 @@ function openDb(dbPath) {
   return db;
 }
 
-function rowToOpportunity(row) {
+function rowToOpportunity(row, now = Date.now()) {
   if (!row) return null;
   let tags = [];
   try { tags = JSON.parse(row.tags || '[]'); } catch { tags = []; }
-  return { ...row, tags, uncertain: Boolean(row.uncertain) };
+  // Expired state computed server-side so every client agrees. Clock B
+  // closed 23 Dec 2026 and still rendered like a live listing; a student
+  // should never have to do date math to learn a deadline already passed.
+  const deadlineMs = row.deadline_at ? Date.parse(row.deadline_at) : NaN;
+  const is_expired = Number.isFinite(deadlineMs) && deadlineMs < now;
+  const days_left = Number.isFinite(deadlineMs)
+    ? Math.ceil((deadlineMs - now) / 86400000) : null;
+  return { ...row, tags, uncertain: Boolean(row.uncertain), is_expired, days_left };
 }
 
 module.exports = { openDb, rowToOpportunity, CATEGORIES, VERDICTS, REPORT_OUTCOMES };
