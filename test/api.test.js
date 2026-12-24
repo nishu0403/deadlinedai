@@ -18,6 +18,8 @@ describe('health & categories', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.timezone).toBe('Asia/Katmandu');
+    expect(res.body.listings.total).toBe(26);
+    expect(res.body.listings.open + res.body.listings.expired).toBe(26);
   });
   test('GET /api/categories lists all five', async () => {
     const res = await request(app).get('/api/categories');

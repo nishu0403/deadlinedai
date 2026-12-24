@@ -89,7 +89,20 @@ function createApp(db, opts = {}) {
     return opps.map(o => ({ ...o, report_counts: byId.get(o.id) }));
   };
 
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'deadlinedai', timezone: 'Asia/Katmandu' }));
+  app.get('/api/health', (req, res) => {
+    // Real DB probe + listing counts: a health check that cannot fail is
+    // decoration. Chowkidar reads this overnight.
+    try {
+      const nowIso = new Date().toISOString();
+      const row = db.prepare(`SELECT COUNT(*) AS total,
+        SUM(CASE WHEN deadline_at IS NOT NULL AND deadline_at < ? THEN 1 ELSE 0 END) AS expired
+        FROM opportunities`).get(nowIso);
+      res.json({ status: 'ok', service: 'deadlinedai', timezone: 'Asia/Katmandu',
+        listings: { total: row.total, expired: row.expired || 0, open: row.total - (row.expired || 0) } });
+    } catch {
+      res.status(503).json({ status: 'error', service: 'deadlinedai', error: 'database unavailable' });
+    }
+  });
   app.get('/api/categories', (req, res) => res.json({ categories: CATEGORIES }));
 
   app.get('/api/opportunities', (req, res) => {
