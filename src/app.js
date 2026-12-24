@@ -200,10 +200,12 @@ function createApp(db, opts = {}) {
     if (!REPORT_OUTCOMES.includes(b.outcome)) {
       return res.status(400).json({ error: `outcome must be one of: ${REPORT_OUTCOMES.join(', ')}` });
     }
-    const payoutMethod = String(b.payout_method || '').trim().slice(0, 60);
+    // Payout method only means something on a paid report; storing it on
+    // applied/rejected rows pollutes the paid_via evidence later.
+    const payoutMethod = b.outcome === 'paid' ? String(b.payout_method || '').trim().slice(0, 60) : '';
     const note = String(b.note || '').trim().slice(0, 280);
     const year = String(b.year || '').trim().slice(0, 40);
-    if (/https?:\/\//i.test(note)) return res.status(400).json({ error: 'Links are not allowed in report notes' });
+    if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|np|xyz|top|link)\b/i.test(note)) return res.status(400).json({ error: 'Links are not allowed in report notes' });
     hits.push(nowMs); reportHits.set(req.ip, hits);
     const info = db.prepare('INSERT INTO reports (opportunity_id, outcome, payout_method, note, year) VALUES (?, ?, ?, ?, ?)')
       .run(opp.id, b.outcome, payoutMethod, note, year);

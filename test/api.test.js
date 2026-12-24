@@ -299,3 +299,21 @@ describe('admin write validation hardening', () => {
     expect((await post({ ...valid, tags: ['hackathon', 'nepal'] })).status).toBe(201);
   });
 });
+
+describe('report note hygiene', () => {
+  test('bare-domain and www links in notes are rejected too', async () => {
+    const list = await request(app).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    for (const note of ['visit www.spam.example', 'go to spam-site.com now', 'see https://x.example']) {
+      expect((await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'applied', note })).status).toBe(400);
+    }
+    expect((await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'applied', note: 'Applied from Pokhara, took 10 min' })).status).toBe(201);
+  });
+  test('payout_method is dropped unless outcome is paid', async () => {
+    const list = await request(app).get('/api/opportunities');
+    const id = list.body.opportunities[0].id;
+    await request(app).post(`/api/listings/${id}/reports`).send({ outcome: 'applied', payout_method: 'SWIFT' });
+    const res = await request(app).get('/api/reports').set('Authorization', 'Bearer test-token');
+    expect(res.body.reports[0].payout_method).toBe('');
+  });
+});
