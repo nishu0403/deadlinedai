@@ -9,12 +9,17 @@ function seedDb(db, { reset = false } = {}) {
   if (reset) db.exec('DELETE FROM opportunities');
   const count = db.prepare('SELECT COUNT(*) AS c FROM opportunities').get().c;
   if (count > 0 && !reset) {
-    // Backfill v2 verdict fields on DBs seeded before they existed,
-    // matched by title so student reports (keyed by id) survive.
-    const upd = db.prepare('UPDATE opportunities SET verdict = ?, payout_route = ?, proof = ? WHERE title = ?');
+    // Refresh seed-managed fields on an existing DB, matched by title
+    // so student reports (keyed by id) survive. Deadlines and verified
+    // dates must be in here: a freshness sweep that only edits
+    // seed.json would never reach a DB that already has rows, and a
+    // closed listing would keep rendering as open.
+    const upd = db.prepare('UPDATE opportunities SET verdict = ?, payout_route = ?, proof = ?, opens_at = ?, deadline_at = ?, verified_at = ?, uncertain = ? WHERE title = ?');
     let backfilled = 0;
     for (const item of seed) {
-      backfilled += upd.run(item.verdict || 'not_confirmed', item.payout_route || '', item.proof || '', item.title).changes;
+      backfilled += upd.run(item.verdict || 'not_confirmed', item.payout_route || '', item.proof || '',
+        item.opens_at ?? null, item.deadline_at ?? null, item.verified_at ?? null,
+        item.uncertain ? 1 : 0, item.title).changes;
     }
     return { inserted: 0, skipped: true, backfilled };
   }
