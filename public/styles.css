@@ -263,6 +263,8 @@ details p{margin:8px 0} details strong{color:var(--ink)}
 .flag-match{color:var(--navy-800)}
 .flag-check{font-size:14px}
 .checker-note{color:var(--muted);font-size:14px;line-height:1.65;margin:14px 0 0}
+.checker-share{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.checker-share .checker-note{margin:0}
 
 /* ---------- responsive ---------- */
 @media(max-width:1020px){
