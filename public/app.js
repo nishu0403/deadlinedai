@@ -264,7 +264,32 @@ document.getElementById('checkerForm').addEventListener('submit', async (e) => {
     out.innerHTML = `
       <p class="checker-verdict verdict-${esc(data.verdict.toLowerCase())}">${esc(CHECKER_VERDICT[data.verdict] || data.verdict)}</p>
       ${flags || '<p class="checker-note">No red-flag phrases in this text. That is not a green light — Dai still cannot verify their registration, the institute, or the scholarship from a pitch alone.</p>'}
-      <p class="checker-note">${esc(data.note)}</p>`;
+      <p class="checker-note">${esc(data.note)}</p>
+      <div class="checker-share">
+        <button class="btn btn-outline" id="checkerCopy" type="button">Copy verdict to share</button>
+        <span class="checker-note" id="checkerCopyMsg" role="status">Copies the verdict and flags only. Your pasted text is not included.</span>
+      </div>`;
+    document.getElementById('checkerCopy').addEventListener('click', async () => {
+      const msg = document.getElementById('checkerCopyMsg');
+      // Shareable result without the pasted pitch: verdict, flag ids,
+      // the matched phrases and what to ask. Nothing was stored
+      // server-side, and the original text stays out of the copy too,
+      // so a student can forward this to family without forwarding
+      // their private chat.
+      const lines = [
+        `DeadlineDai check-before-you-pay: ${CHECKER_VERDICT[data.verdict] || data.verdict}`,
+        ...(data.flags || []).map(f => `- ${f.severity} (${f.id})${f.matched ? ` "${f.matched}"` : ''}: ${f.message} Ask/check: ${f.check}`),
+        ...(data.flags && data.flags.length ? [] : ['- No red-flag phrases in the text. That is not a green light.']),
+        data.note,
+        'Check your own offer: https://deadlinedai.onrender.com/#checker',
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        msg.textContent = 'Copied. Paste it anywhere — your original text is not in it.';
+      } catch {
+        msg.textContent = 'Copy failed in this browser. Screenshot the verdict instead.';
+      }
+    });
   } catch (err) {
     out.innerHTML = `<p class="checker-note">Could not check it: ${esc(err.message)}. If the free server was asleep, give it a minute and try again.</p>`;
   }
