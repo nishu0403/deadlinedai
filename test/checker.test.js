@@ -47,6 +47,53 @@ describe('checkOffer rules', () => {
     expect(r.verdict).toBe('UNKNOWN');
     expect(r.note).toMatch(/not a guarantee/i);
   });
+  test('personal eSewa/Khalti wallet is STOP, company merchant is not (R21)', () => {
+    expect(checkOffer('Mero eSewa ma Rs 50000 pathaunuhos, university program fee.').flags.some(f => f.id === 'R21' && f.severity === 'STOP')).toBe(true);
+    expect(checkOffer('Send to this Khalti number 9812345678 for seat booking, institute program fee.').flags.some(f => f.id === 'R21')).toBe(true);
+    const merchant = checkOffer('Pay to Example Education Pvt Ltd eSewa merchant account for the college program, fee Rs 5 lakh, official receipt provided.');
+    expect(merchant.flags.some(f => f.id === 'R21')).toBe(false);
+  });
+  test('OTP ask is STOP, OTP warning is not (R22)', () => {
+    expect(checkOffer('Share your OTP with us to confirm the scholarship seat, institute fee Rs 2 lakh.').flags.some(f => f.id === 'R22' && f.severity === 'STOP')).toBe(true);
+    expect(checkOffer('OTP pathaunuhos, college program ko lagi, fee Rs 2 lakh.').flags.some(f => f.id === 'R22')).toBe(true);
+    const warning = checkOffer('We will never ask for your OTP. Do not share it with anyone. BSc program at Example University, tuition Rs 9 lakh, written contract provided.');
+    expect(warning.flags.some(f => f.id === 'R22')).toBe(false);
+    expect(warning.verdict).toBe('UNKNOWN');
+  });
+  test('APK / remote-access install is STOP, Play Store app is not (R23)', () => {
+    expect(checkOffer('Install this APK from the link to complete your application, college fee Rs 3 lakh.').flags.some(f => f.id === 'R23' && f.severity === 'STOP')).toBe(true);
+    expect(checkOffer('Install AnyDesk and share the code so we can process your payment, university fee Rs 4 lakh.').flags.some(f => f.id === 'R23')).toBe(true);
+    expect(checkOffer('Install our app from the Play Store to track your application at Example College, fee Rs 3 lakh.').flags.some(f => f.id === 'R23')).toBe(false);
+  });
+  test('MoEST approval claim is CAUTION and unverified, not proof (R06)', () => {
+    const r = checkOffer('We are a MoEST approved consultancy, university program fee Rs 10 lakh.');
+    const f = r.flags.find(x => x.id === 'R06');
+    expect(f.severity).toBe('CAUTION');
+    expect(f.message).toMatch(/cannot verify/i);
+    expect(r.verdict).toBe('CAUTION');
+  });
+  test('guaranteed PR/job is STOP, guaranteed admission is CAUTION (R24/R25)', () => {
+    expect(checkOffer('Guaranteed PR and guaranteed job after the course, college fee Rs 20 lakh.').flags.some(f => f.id === 'R24' && f.severity === 'STOP')).toBe(true);
+    const adm = checkOffer('Guaranteed admission at partner university, fee Rs 8 lakh.');
+    expect(adm.flags.some(f => f.id === 'R25' && f.severity === 'CAUTION')).toBe(true);
+    expect(adm.verdict).toBe('CAUTION');
+  });
+  test('pay-today pressure in roman Nepali is CAUTION (R26)', () => {
+    const r = checkOffer('Pay aaja nai, bholi price badhcha, college program fee Rs 6 lakh.');
+    expect(r.flags.some(f => f.id === 'R26' && f.severity === 'CAUTION')).toBe(true);
+  });
+  test('advance before offer letter is CAUTION (R27)', () => {
+    expect(checkOffer('Booking amount Rs 1 lakh before offer letter, university program.').flags.some(f => f.id === 'R27')).toBe(true);
+    expect(checkOffer('Pahila paisa, pachi documents, college program fee Rs 5 lakh.').flags.some(f => f.id === 'R27')).toBe(true);
+  });
+  test('honest "cannot guarantee a visa" is not flagged as R01', () => {
+    const r = checkOffer('We cannot guarantee a visa. BSc at Example University, tuition Rs 9 lakh, written contract and refund policy provided.');
+    expect(r.flags.some(f => f.id === 'R01')).toBe(false);
+    expect(r.verdict).toBe('UNKNOWN');
+  });
+  test('pakka visa is STOP (R01 roman Nepali)', () => {
+    expect(checkOffer('Pakka visa, Australia college program, fee Rs 15 lakh.').flags.some(f => f.id === 'R01')).toBe(true);
+  });
   test('non-string input does not throw', () => {
     expect(checkOffer(null).verdict).toBe('UNKNOWN');
     expect(checkOffer(undefined).flags.some(f => f.id === 'R20')).toBe(true);
