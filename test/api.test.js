@@ -56,8 +56,29 @@ describe('listing, filtering, search, sorting', () => {
     const res = await request(app).get('/api/opportunities');
     for (const o of res.body.opportunities) {
       expect(o.source_url).toMatch(/^https:\/\//);
-      expect(o.verified_at).toBe('2026-12-21');
+      expect(['2026-12-21', '2026-12-25']).toContain(o.verified_at);
     }
+  });
+  test('Dec 25 sweep: closed listings are expired, re-checked ones carry the new date', async () => {
+    const res = await request(app).get('/api/opportunities');
+    const byTitle = Object.fromEntries(res.body.opportunities.map(o => [o.title, o]));
+    // Deadlines 23 and 24 Dec 2026, sources re-checked 25 Dec: closed.
+    expect(byTitle['Full Stack Developer Internship (Clock B)'].is_expired).toBe(true);
+    expect(byTitle['Full Stack Developer Internship (Clock B)'].verified_at).toBe('2026-12-25');
+    expect(byTitle['UNESCO Chair Student Fellowship 2027 (UBC)'].is_expired).toBe(true);
+    expect(byTitle['UNESCO Chair Student Fellowship 2027 (UBC)'].proof).toMatch(/Sweep 25 Dec 2026/);
+    expect(byTitle['China & Bangladesh Government Scholarships 2027/28 (Nepal Ministry call)'].verified_at).toBe('2026-12-25');
+  });
+  test('re-seeding refreshes deadlines on an existing DB, reports survive by id', () => {
+    const db = openDb(':memory:'); seedDb(db);
+    const row = db.prepare("SELECT id FROM opportunities WHERE title = 'Full Stack Developer Internship (Clock B)'").get();
+    db.prepare("UPDATE opportunities SET deadline_at = '2027-01-01T00:00:00Z', verified_at = '2026-12-21' WHERE id = ?").run(row.id);
+    db.prepare("INSERT INTO reports (opportunity_id, outcome) VALUES (?, 'applied')").run(row.id);
+    seedDb(db);
+    const after = db.prepare('SELECT deadline_at, verified_at FROM opportunities WHERE id = ?').get(row.id);
+    expect(after.deadline_at).toBe('2026-12-23T23:59:59+05:45');
+    expect(after.verified_at).toBe('2026-12-25');
+    expect(db.prepare('SELECT COUNT(*) AS c FROM reports WHERE opportunity_id = ?').get(row.id).c).toBe(1);
   });
   test('uncertain listings are flagged, not hidden', async () => {
     const res = await request(app).get('/api/opportunities?q=Techflow');
