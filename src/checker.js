@@ -1,5 +1,5 @@
 'use strict';
-// "Check before you pay" v0.1 — deterministic, text-only red-flag rules.
+// "Check before you pay" v0.2 (Dec 25, 2026: wallet/OTP/APK/MoEST-claim rules) — deterministic, text-only red-flag rules.
 // Source rules: docs/checker-rules-draft.md (Dec 24, 2026).
 // This checks only the pasted text. It cannot verify a consultancy's
 // registration, an institute's accreditation, or a scholarship's current
@@ -9,11 +9,13 @@
 
 const RULES = [
   { id: 'R01', severity: 'STOP',
-    pattern: /\b(guaranteed?\s+visa|100\s*%\s*visa|visa\s+(guaranteed|success\s+guaranteed)|visa\s+guarantee)/i,
+    pattern: /\b(guaranteed?\s+visa|100\s*%\s*visa|visa\s+(guaranteed|success\s+guaranteed)|visa\s+guarantee|pakka\s+visa|visa\s+pakka)/i,
+    negated: /(cannot|can't|can not|no one can|nobody can|never|not)\s*$/i,
     message: 'Nobody can guarantee a visa. Visa decisions belong to the embassy, not the consultancy. Ask them to remove this claim in writing.',
     check: 'Ask the consultancy to confirm the claim in writing; keep the offer text or chat screenshot.' },
   { id: 'R02', severity: 'STOP',
     pattern: /\b(guaranteed?\s+scholarship|scholarship\s+(guaranteed|confirmed)|definitely\s+get\s+the\s+scholarship)/i,
+    negated: /(cannot|can't|can not|no one can|nobody can|never|not)\s*$/i,
     message: 'Scholarships are decided by the funder, not the consultancy. A "guaranteed" scholarship is a red flag.',
     check: 'Ask for the scholarship name and funder, then read the funder\'s own page.' },
   { id: 'R03', severity: 'STOP',
@@ -56,6 +58,44 @@ const RULES = [
     pattern: /\b(scholarship|fully\s+funded|sponsorship)\b[\s\S]{0,120}?\b(repay|repayment|pay\s+back|installments?|emi)\b/i,
     message: 'Read the fine print. If you must repay it, it\'s a loan, not a scholarship. Don\'t sign until you understand the repayment.',
     check: 'Full contract text and loan terms, not the pitch summary.' },
+
+  { id: 'R06', severity: 'CAUTION',
+    pattern: /\b((moest|ministry of education( and sports)?|government|ministry)[-\s]?(approved|registered|accredited|recognized|recognised|licensed|certified)|(approved|registered|accredited|recognized|recognised|licensed)\s+(by\s+)?(the\s+)?(moest|ministry of education( and sports)?|government of nepal|nepal government))\b/i,
+    message: 'A claim of MoEST or government approval in a pitch proves nothing by itself. This checker cannot verify registration. Ask for their registration/renewal number and check it yourself on the official MoEST list.',
+    check: 'Registration number in writing, then the official MoEST published list — not a photo of a certificate they send you.' },
+  { id: 'R21', severity: 'STOP',
+    pattern: /\b(pay|send|transfer|deposit)\b[^.]{0,50}?\b(my|personal|mero)\s+(e-?sewa|khalti|ime\s*pay)\b|\b(mero|my|personal)\s+(e-?sewa|khalti|ime\s*pay)\b[^.]{0,50}?\b(pay|send|transfer|pathaunuhos|pathaunu|garnuhos|halnuhos)\b|\b(pay|send|transfer)\s+(to\s+)?(this|the following)\s+(e-?sewa|khalti|ime\s*pay)\s+(number|id|account)\b|\b(pay|send|transfer|pathaunuhos)\b[^.]{0,60}?\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b|\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b[^.]{0,60}?\b(pay|send|transfer|pathaunuhos|pathaunu)\b/i,
+    negated: /(never|do not|don't|dont)\s*$/i,
+    message: 'Money to a personal eSewa/Khalti wallet is hard to trace and harder to get back. Pay only a merchant/company account in the registered name, with an official receipt.',
+    check: 'Whose name shows on the wallet before you confirm? Screenshot it. If it is a person, stop.' },
+  { id: 'R22', severity: 'STOP',
+    pattern: /\b(share|send|tell|give|forward)\s+(me|us|your|the)\b[^.]{0,35}?\b(otp|one[-\s]?time\s+(code|password)|verification code|pin|password)\b|\b(provide)\s+(me|us|your|the)\b[^.]{0,35}?\b(otp|one[-\s]?time\s+code|verification code)\b|\b(otp|verification code|pin)\b[^.]{0,40}?\b(pathaunuhos|pathaunu|dinus|bataunuhos)\b|\b(pathaunuhos|dinus|bataunuhos)\b[^.]{0,25}?\b(otp|code|pin)\b/i,
+    negated: /(never|do not|don't|dont)\s*$/i,
+    message: 'Nobody legitimate needs your OTP, PIN or password — not a consultancy, not a bank, not eSewa. Whoever asks is trying to get into your account. Do not share it.',
+    check: 'Screenshot the ask. If you already shared a code, change your PIN/password now and call your bank/wallet provider.' },
+  { id: 'R23', severity: 'STOP',
+    pattern: /\b(install|download)\b[^.]{0,40}?\b(apk|\.apk)\b|\bapk\b[^.]{0,40}?\b(install|download)\b|\b(install|download|open)\b[^.]{0,40}?\b(anydesk|teamviewer|quicksupport|rustdesk)\b|\b(anydesk|teamviewer|quicksupport|rustdesk)\b[^.]{0,40}?\b(install|code|screen|share)\b|\bshare your screen\b[^.]{0,40}?\b(pay|payment|otp|bank|wallet)\b/i,
+    negated: /(never|do not|don't|dont)\s*$/i,
+    message: 'A real application does not need an APK from a chat link or remote control of your phone. Those are used to watch you type PINs and empty wallets. Install only from the official app store, and never share your screen for a payment.',
+    check: 'Screenshot the link/message. If you installed it, uninstall, change wallet/bank PINs from a clean device.' },
+  { id: 'R24', severity: 'STOP',
+    pattern: /\b(guaranteed?\s+(pr|permanent residency|work permit|job|placement|employment)|100\s*%\s*(job|placement|pr|work permit)|pr\s+pakka|pakka\s+pr)\b/i,
+    negated: /(cannot|can't|can not|no one can|nobody can|never|not)\s*$/i,
+    message: 'PR, work permits and jobs are decided by governments and employers, not consultancies. A guarantee here is the same red flag as a guaranteed visa.',
+    check: 'Ask them to put the guarantee and the refund-if-it-fails in a written contract. Watch what happens.' },
+  { id: 'R25', severity: 'CAUTION',
+    pattern: /\b(guaranteed?\s+(admission|offer letter|seat)|100\s*%\s*admission|admission\s+guaranteed)\b/i,
+    negated: /(cannot|can't|can not|no one can|nobody can|never|not)\s*$/i,
+    message: 'Admission is the institute\'s decision, and a "guaranteed" offer letter is often a conditional one with conditions buried in it. Read the actual letter from the institute, not the pitch.',
+    check: 'The offer letter itself, on institute letterhead, with every condition listed. Verify with the institute directly.' },
+  { id: 'R26', severity: 'CAUTION',
+    pattern: /\b(pay|book|deposit|transfer)\b[^.]{0,35}?\b(today itself|aaja nai|right now|immediately|turant|within\s+\d+\s*(minutes?|mins?))\b|\b(price|fee)\s+(increases|goes up|will increase)\s+(tomorrow|from tomorrow)\b|\bbholi\b[^.]{0,35}?\b(price|fee)\b[^.]{0,20}?\bbadhcha\b|\b(pay|book|deposit)\b[^.]{0,35}?\bseat\s+sakiyo\b/i,
+    message: 'Pressure to pay today itself, or a price that jumps tomorrow, is a sales tactic. A real deadline matches the institute\'s published calendar. Take a day and verify.',
+    check: 'Does this deadline exist on the institute\'s own website? Screenshot the message with its date and time.' },
+  { id: 'R27', severity: 'CAUTION',
+    pattern: /\b(advance|booking amount|deposit|full\s+(tuition|payment|fee))\b[^.]{0,60}?\bbefore\b[^.]{0,40}?\b(offer letter|documents?|admission|application)\b|\bpay first\b[^.]{0,50}?\b(documents?|offer letter|later)\b|\bpahila paisa\b[^.]{0,40}?\b(pachi|documents?)\b/i,
+    message: 'Paying an advance or booking amount before you have seen an offer letter or documents puts all the risk on you. Ask what exactly this money is for, whose account it goes to, and what you get back if nothing comes.',
+    check: 'Written breakdown + refund terms before any advance. A small institute application fee with an institute receipt is different — that distinction should be on paper.' },
 ];
 
 // R20 is structural, not a phrase: a pitch with no fee, no institute and
@@ -70,8 +110,15 @@ function checkOffer(text) {
   const input = typeof text === 'string' ? text : '';
   const flags = [];
   for (const rule of RULES) {
-    const m = input.match(rule.pattern);
-    if (m) flags.push({ id: rule.id, severity: rule.severity, matched: m[0], message: rule.message, check: rule.check });
+    // First match that is not itself a warning: "never share your OTP"
+    // and "we cannot guarantee a visa" are good signs, not red flags.
+    let hit = null;
+    for (const m of input.matchAll(new RegExp(rule.pattern.source, 'gi'))) {
+      const before = input.slice(Math.max(0, m.index - 60), m.index);
+      if (rule.negated && rule.negated.test(before)) continue;
+      hit = m; break;
+    }
+    if (hit) flags.push({ id: rule.id, severity: rule.severity, matched: hit[0], message: rule.message, check: rule.check });
   }
   if (isVague(input)) {
     flags.push({ id: 'R20', severity: 'UNKNOWN', matched: null,
@@ -87,7 +134,7 @@ function checkOffer(text) {
     verdict,
     flags,
     checked_rules: RULES.map(r => r.id).concat('R20'),
-    note: 'Text-only check (v0.1). It cannot verify MoEST registration, institute accreditation, or current scholarship eligibility — check those on the official sources named in each flag. No flag here is not a guarantee.',
+    note: 'Text-only check (v0.2). It cannot verify MoEST registration, institute accreditation, or current scholarship eligibility — check those on the official sources named in each flag. No flag here is not a guarantee.',
   };
 }
 
