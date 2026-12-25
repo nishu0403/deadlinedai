@@ -184,7 +184,11 @@ function createApp(db, opts = {}) {
     const pageSql = limit === null ? '' : ' LIMIT ? OFFSET ?';
     const rows = db.prepare(`SELECT * FROM opportunities ${whereSql} ORDER BY ${order}${pageSql}`)
       .all(...params, ...(limit === null ? [] : [limit, offset]));
-    res.json({ count: rows.length, total, limit, offset, opportunities: withReportCounts(rows.map(rowToOpportunity)) });
+    // NB: rows.map(rowToOpportunity) would pass the array index as
+    // rowToOpportunity's `now`, so nothing ever looked expired in the
+    // list. The Dec 25 sweep test caught Clock B rendering as open.
+    res.json({ count: rows.length, total, limit, offset,
+      opportunities: withReportCounts(rows.map(r => rowToOpportunity(r))) });
   });
 
   // Deadline-reminder foundation: opportunities closing within N days (default 30),
@@ -296,7 +300,7 @@ function createApp(db, opts = {}) {
     const until = new Date(now.getTime() + days * 86400000);
     const closing = db.prepare(
       'SELECT * FROM opportunities WHERE deadline_at IS NOT NULL AND deadline_at >= ? AND deadline_at <= ? ORDER BY deadline_at ASC'
-    ).all(now.toISOString(), until.toISOString()).map(rowToOpportunity);
+    ).all(now.toISOString(), until.toISOString()).map(r => rowToOpportunity(r));
     const subs = db.prepare('SELECT email, categories, year FROM subscribers ORDER BY id ASC').all();
     const digests = subs.map(sub => {
       const cats = JSON.parse(sub.categories || '[]');
