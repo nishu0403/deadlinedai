@@ -1,5 +1,7 @@
 'use strict';
-// "Check before you pay" v0.2 (Dec 25, 2026: wallet/OTP/APK/MoEST-claim rules) — deterministic, text-only red-flag rules.
+// "Check before you pay" v0.2 (Dec 25, 2026: wallet/OTP/APK/MoEST-claim rules;
+// Dec 26 live-sample gaps: "via eSewa to our personal number", "do not tell
+// anyone", "expires in 2 hours" now flag) — deterministic, text-only rules.
 // Source rules: docs/checker-rules-draft.md (Dec 24, 2026).
 // This checks only the pasted text. It cannot verify a consultancy's
 // registration, an institute's accreditation, or a scholarship's current
@@ -27,7 +29,7 @@ const RULES = [
     message: 'Real scholarships don\'t charge you to apply through an agent. Money should go to the institution, with a receipt in the institution\'s name.',
     check: 'Payment instructions in the offer; whose name is on the receipt and the bank account?' },
   { id: 'R05', severity: 'STOP',
-    pattern: /\b(pay\s+in\s+cash|cash\s+only|personal\s+(bank\s+)?account|qr\s+in\s+my\s+name|wallet\s+in\s+my\s+name)\b/i,
+    pattern: /\b(pay\s+in\s+cash|cash\s+only|personal\s+(bank\s+)?(account|number|wallet)|qr\s+in\s+my\s+name|wallet\s+in\s+my\s+name)\b/i,
     message: 'Pay only to an account in the institution\'s or registered company\'s name, and get an official receipt. Cash or personal accounts are a red flag.',
     check: 'Account name in the offer; company registration; sample receipt.' },
   { id: 'R07', severity: 'CAUTION',
@@ -43,7 +45,7 @@ const RULES = [
     message: 'Ask in writing what you get back if the visa or admission fails. No refund policy = don\'t pay yet.',
     check: 'Written refund terms. Some institution application fees are genuinely non-refundable — distinguish those.' },
   { id: 'R12', severity: 'CAUTION',
-    pattern: /\b(only\s+\d+\s+seats?\s+left|offer\s+expires\s+today|pay\s+within\s+24\s+hours|last\s+chance\s+today|hurry,?\s+seats?\s+filling)\b/i,
+    pattern: /\b(only\s+\d+\s+seats?\s+left|offer\s+expires\s+(today|in\s+\d+\s*(hours?|hrs?|minutes?|mins?))|expires\s+in\s+\d+\s*(hours?|hrs?|minutes?|mins?)|pay\s+within\s+24\s+hours|last\s+chance\s+today|hurry,?\s+seats?\s+filling|seats?\s+(are\s+)?limited|limited\s+seats?)\b/i,
     message: 'Urgency is a sales tactic. Real opportunities don\'t disappear in a day. Slow down and verify.',
     check: 'Does the deadline match the institute\'s official calendar? Screenshot the message with its date.' },
   { id: 'R13', severity: 'CAUTION',
@@ -51,7 +53,7 @@ const RULES = [
     message: 'Never surrender original documents. Give copies, and keep your originals with you.',
     check: 'If documents were already taken, get a written receipt naming each one.' },
   { id: 'R14', severity: 'STOP',
-    pattern: /\b(don'?t\s+tell\s+anyone|keep\s+this\s+(offer\s+)?(private|secret|between\s+us)|don'?t\s+(ask|check\s+with)\s+(anyone|others|the\s+institute))\b/i,
+    pattern: /\b((don'?t|do\s+not)\s+tell\s+(anyone|anybody)|keep\s+this\s+(offer\s+)?(private|secret|between\s+us)|(don'?t|do\s+not)\s+(ask|check\s+with)\s+(anyone|anybody|others|the\s+institute))\b/i,
     message: 'Secrecy requests are a classic fraud sign. Talk to family, your school, and the institute directly.',
     check: 'Screenshot the message.' },
   { id: 'R17', severity: 'STOP',
@@ -64,7 +66,7 @@ const RULES = [
     message: 'A claim of MoEST or government approval in a pitch proves nothing by itself. This checker cannot verify registration. Ask for their registration/renewal number and check it yourself on the official MoEST list.',
     check: 'Registration number in writing, then the official MoEST published list — not a photo of a certificate they send you.' },
   { id: 'R21', severity: 'STOP',
-    pattern: /\b(pay|send|transfer|deposit)\b[^.]{0,50}?\b(my|personal|mero)\s+(e-?sewa|khalti|ime\s*pay)\b|\b(mero|my|personal)\s+(e-?sewa|khalti|ime\s*pay)\b[^.]{0,50}?\b(pay|send|transfer|pathaunuhos|pathaunu|garnuhos|halnuhos)\b|\b(pay|send|transfer)\s+(to\s+)?(this|the following)\s+(e-?sewa|khalti|ime\s*pay)\s+(number|id|account)\b|\b(pay|send|transfer|pathaunuhos)\b[^.]{0,60}?\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b|\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b[^.]{0,60}?\b(pay|send|transfer|pathaunuhos|pathaunu)\b/i,
+    pattern: /\b(pay|send|transfer|deposit)\b[^.]{0,50}?\b(my|personal|mero)\s+(e-?sewa|khalti|ime\s*pay)\b|\b(mero|my|personal)\s+(e-?sewa|khalti|ime\s*pay)\b[^.]{0,50}?\b(pay|send|transfer|pathaunuhos|pathaunu|garnuhos|halnuhos)\b|\b(pay|send|transfer)\s+(to\s+)?(this|the following)\s+(e-?sewa|khalti|ime\s*pay)\s+(number|id|account)\b|\b(pay|send|transfer|pathaunuhos)\b[^.]{0,60}?\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b|\b(e-?sewa|khalti)\s+(number|id)\s*[:\-]?\s*9[678]\d{8}\b[^.]{0,60}?\b(pay|send|transfer|pathaunuhos|pathaunu)\b|\b(e-?sewa|khalti|ime\s*pay)\b[^.]{0,40}?\b(personal|my|mero|our)\s+(number|id|account|wallet)\b/i,
     negated: /(never|do not|don't|dont)\s*$/i,
     message: 'Money to a personal eSewa/Khalti wallet is hard to trace and harder to get back. Pay only a merchant/company account in the registered name, with an official receipt.',
     check: 'Whose name shows on the wallet before you confirm? Screenshot it. If it is a person, stop.' },

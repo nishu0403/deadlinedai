@@ -10,7 +10,7 @@ DeadlineDai is my attempt to check those traps before a student spends weeks on 
 
 Right now it's 26 listings, checked by hand on 21 Dec 2026, with a freshness sweep on 25 Dec (two had closed, one scholarship re-checked still open until 30 Dec). Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
-![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-66%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-67%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## What it does
 

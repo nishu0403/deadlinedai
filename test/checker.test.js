@@ -94,6 +94,11 @@ describe('checkOffer rules', () => {
   test('pakka visa is STOP (R01 roman Nepali)', () => {
     expect(checkOffer('Pakka visa, Australia college program, fee Rs 15 lakh.').flags.some(f => f.id === 'R01')).toBe(true);
   });
+  test('Dec 26 live sample: personal-number wallet, do-not-tell, expires-in-hours flag (R21/R14/R12)', () => {
+    const r = checkOffer('Pay NPR 50,000 processing fee today via eSewa to our personal number to confirm your scholarship seat. Offer expires in 2 hours, do not tell anyone, seats limited.');
+    expect(r.verdict).toBe('STOP');
+    expect(r.flags.map(f => f.id)).toEqual(expect.arrayContaining(['R21', 'R14', 'R12']));
+  });
   test('non-string input does not throw', () => {
     expect(checkOffer(null).verdict).toBe('UNKNOWN');
     expect(checkOffer(undefined).flags.some(f => f.id === 'R20')).toBe(true);
