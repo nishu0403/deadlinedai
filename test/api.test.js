@@ -56,7 +56,7 @@ describe('listing, filtering, search, sorting', () => {
     const res = await request(app).get('/api/opportunities');
     for (const o of res.body.opportunities) {
       expect(o.source_url).toMatch(/^https:\/\//);
-      expect(['2026-12-21', '2026-12-25', '2026-12-28']).toContain(o.verified_at);
+      expect(['2026-12-21', '2026-12-25', '2026-12-29']).toContain(o.verified_at);
     }
   });
   test('Dec 25 sweep: closed listings are expired, re-checked ones carry the new date', async () => {
@@ -67,12 +67,15 @@ describe('listing, filtering, search, sorting', () => {
     expect(byTitle['Full Stack Developer Internship (Clock B)'].verified_at).toBe('2026-12-25');
     expect(byTitle['UNESCO Chair Student Fellowship 2027 (UBC)'].is_expired).toBe(true);
     expect(byTitle['UNESCO Chair Student Fellowship 2027 (UBC)'].proof).toMatch(/Sweep 25 Dec 2026/);
-    // Re-checked 28 Dec 2026 against the source: still open, deadline
-    // 30 Dec 2026 within office hours unchanged.
+    // Re-checked 29 Dec 2026 against the source: still open, deadline
+    // 30 Dec 2026 within office hours. The notice gives no clock time;
+    // winter government office hours end 4 PM, so the close is 16:00 NPT,
+    // not the previously encoded 17:00.
     const china = byTitle['China & Bangladesh Government Scholarships 2027/28 (Nepal Ministry call)'];
-    expect(china.verified_at).toBe('2026-12-28');
-    expect(china.deadline_at).toBe('2026-12-30T17:00:00+05:45');
-    expect(china.proof).toMatch(/28 Dec 2026/);
+    expect(china.verified_at).toBe('2026-12-29');
+    expect(china.deadline_at).toBe('2026-12-30T16:00:00+05:45');
+    expect(china.proof).toMatch(/29 Dec 2026/);
+    expect(china.nepal_notes).toMatch(/4:00 PM, not 5:00 PM/);
   });
   test('re-seeding refreshes deadlines on an existing DB, reports survive by id', () => {
     const db = openDb(':memory:'); seedDb(db);
