@@ -8,7 +8,7 @@ I built this because I kept hitting the same wall. A hackathon closes "11:59 PM 
 
 DeadlineDai is my attempt to check those traps before a student spends weeks on an application. Every listing here answers, in plain words: when does it close in Nepal time, can a student like me actually apply, and if there is money, how would it reach Nepal? If I couldn't verify something, the card says ⚠️. I'd rather show doubt than dress a guess up as fact.
 
-Right now it's 26 listings (23 open, 3 expired), checked by hand on 21 Dec 2026, with freshness sweeps on 25 and 29 Dec. The China/Bangladesh scholarship was re-checked on 29 Dec and closes 30 Dec at 4:00 PM NPT — winter office hours, not 5 PM. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
+Right now it's 26 listings (22 open, 4 expired), checked by hand on 21 Dec 2026, with freshness sweeps on 25, 29 and 30 Dec. The China/Bangladesh scholarship closed 30 Dec at 4:00 PM NPT — winter office hours, not 5 PM — and its card stays up marked expired, because a closed call is exactly what students get sold. Not 2,600. Hand-checked is the point, and also the limit. I am one Year 2 student at ISMT, not a data team.
 
 ![status](https://img.shields.io/badge/status-MVP-orange) ![node](https://img.shields.io/badge/node-%3E%3D22-green) ![tests](https://img.shields.io/badge/tests-67%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
